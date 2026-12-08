@@ -43,6 +43,12 @@ dialogues = {
     ],
 }
 
+def bubble_size(draw, text, font):
+    lines = text.split("\n")
+    max_w = max(draw.textlength(ln, font=font) for ln in lines)
+    line_h = font.size + 8
+    return max_w + 40, len(lines) * line_h + 30
+
 def draw_bubble(draw, x, y, text, font):
     # medir texto
     lines = text.split("\n")
@@ -73,6 +79,14 @@ for img_name, bubbles in dialogues.items():
     d = ImageDraw.Draw(img)
     font = get_font(34, bold=True)
     for text, x, y in bubbles:
+        bw, bh = bubble_size(d, text, font)
+        W, H = img.size
+        if y < 80:
+            y = 80
+        if x + bw > W - 15:
+            x = max(15, W - 15 - bw)
+        if y + bh + 40 > H - 20:
+            y = max(15, H - 20 - bh - 40)
         draw_bubble(d, x, y, text, font)
     out = os.path.join(OUTDIR, img_name.replace("_texto.png", "_dialogo.png"))
     img.save(out)
