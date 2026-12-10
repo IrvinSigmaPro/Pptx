@@ -120,53 +120,88 @@ def icon(kind, cx, cy, s=78):
     elif kind=="grass":
         for dx in [-.22,0,.22]: ln([(cx+dx*s,cy+s*.32),(cx+dx*s-s*.1,cy-s*.12)],GREEN_D,sw); ln([(cx+dx*s,cy+s*.32),(cx+dx*s+s*.1,cy-s*.12)],GREEN_D,sw)
 
+# Photos downloaded from web search; crop them into picture windows in the infographic.
+PHOTO_VANILLA = os.path.join(ROOT, "_assets", "foto_vainilla_papantla.png")
+PHOTO_FOREST = os.path.join(ROOT, "_assets", "foto_bosque_veracruz.jpg")
+PHOTO_RESTORE = os.path.join(ROOT, "_assets", "foto_restauracion_veracruz.jpg")
+PHOTO_LOSSMAP = os.path.join(ROOT, "_assets", "mapa_perdida_bosque_veracruz.jpg")
+PHOTO_PASTURE = os.path.join(ROOT, "_assets", "foto_pastizal_veracruz.jpg")
+PHOTO_CROPS = os.path.join(ROOT, "_assets", "foto_agricultura_veracruz.jpg")
+
+def photo(path, x, y, w, h, outline=GREEN):
+    from PIL import ImageOps, ImageDraw as ID
+    source = Image.open(path).convert("RGB")
+    thumb = ImageOps.fit(source, (w, h), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+    mask = Image.new("L", (w, h), 0)
+    ID.Draw(mask).rounded_rectangle([0, 0, w-1, h-1], radius=12, fill=255)
+    img.paste(thumb, (x, y), mask)
+    d.rounded_rectangle([x, y, x+w, y+h], radius=12, outline=outline, width=4)
+
 # Title and legend are part of the printable diagram itself.
 centered(W//2, 20, "Diagrama de árbol", size=54, color=INK)
 centered(W//2, 88, "Deterioro ambiental local por deforestación en Papantla", size=34, color=INK2, bold=False)
 centered(W//2, 136, "Raíces: causas   •   Tronco: problema   •   Ramas: efectos   •   Copa: soluciones", size=27, color=MUTED, bold=False)
 # Copa: solutions, concise detail stays inside each card.
 centered(170, 205, "COPA", 30, GREEN_D)
-solutions=[("tree","Reforestación nativa","Recuperar laderas y riberas"),("vanilla","Vainilla bajo sombra","Árboles + cultivo local"),("cow","Potreros con árboles","Silvopastoreo y suelo vivo")]
-for i,(ic,title,detail) in enumerate(solutions):
+solutions=[(PHOTO_FOREST,"Reforestación nativa","Recuperar laderas y riberas"),(PHOTO_VANILLA,"Vainilla bajo sombra","Árboles + cultivo local"),(PHOTO_PASTURE,"Potreros con árboles","Silvopastoreo y suelo vivo")]
+for i,(pic,title,detail) in enumerate(solutions):
     x=390+i*550; box(x,185,520,150,GREEN_L,GREEN)
-    icon(ic,x+78,260,78)
-    centered(x+320,210,title,29,GREEN_D)
-    centered(x+320,260,detail,22,INK2,False)
+    photo(pic,x+18,198,165,124)
+    centered(x+345,210,title,27,GREEN_D)
+    centered(x+345,260,detail,21,INK2,False)
 # Trunk, with locality data.
-box(900,445,600,190,BROWN,BROWN)
-centered(1200,465,"DEFORESTACIÓN",40,(255,255,255))
-centered(1200,515,"EN PAPANTLA",40,(255,255,255))
-centered(1200,570,"Solo queda cerca del 9% de bosque",25,(255,232,206),False)
-centered(1200,603,"≈ 13 000 ha de bosque natural (2020)",20,(255,232,206),False)
-d.line([1200,335,1200,445],fill=BROWN,width=9)
-d.line([1200,635,1200,1055],fill=BROWN,width=9)
+box(900,425,600,230,BROWN,BROWN)
+centered(1200,438,"DEFORESTACIÓN",39,(255,255,255))
+centered(1200,484,"EN PAPANTLA",39,(255,255,255))
+centered(1200,533,"Solo queda cerca del 9% de bosque",24,(255,232,206),False)
+centered(1200,565,"≈ 13 000 ha de bosque natural (2020)",21,(255,232,206),False)
+centered(1200,598,"58% agricultura  •  32% pastizales",22,(255,232,206),False)
+centered(1200,628,"(INEGI / Global Forest Watch)",17,(255,232,206),False)
+d.line([1200,335,1200,425],fill=BROWN,width=9)
+d.line([1200,655,1200,1055],fill=BROWN,width=9)
 # Consequences: six branches, each one has an illustration and an in-diagram explanation.
 centered(390,335,"RAMAS: CONSECUENCIAS",28,GREEN_D)
 centered(2010,335,"RAMAS: CONSECUENCIAS",28,GREEN_D)
-left=[("bird","Biodiversidad","Se pierden plantas, animales y polinizadores."),("soil","Suelo y erosión","La lluvia arrastra tierra fértil sin raíces."),("water","Agua","Menos retención; sequías y más inundaciones.")]
-right=[("sun","Clima local","Menos sombra; más calor y CO₂ liberado."),("people","Comunidad","Afecta la vida totonaca, salud y El Tajín."),("bars","Economía","Riesgo para cultivos, pesca e ingresos.")]
-for i,(ic,title,detail) in enumerate(left):
+left=[("bird","Biodiversidad","Se pierden plantas, animales y polinizadores.",None),("soil","Suelo y erosión","La lluvia arrastra tierra fértil sin raíces.",None),("water","Agua","Menos retención; sequías y más inundaciones.",None)]
+right=[("sun","Clima local","Menos sombra; más calor y CO₂ liberado.",PHOTO_LOSSMAP),("people","Comunidad","Afecta la vida totonaca, salud y El Tajín.",PHOTO_RESTORE),("bars","Economía","Riesgo para cultivos, pesca e ingresos.",None)]
+for i,(ic,title,detail,pic) in enumerate(left):
     y=380+i*205; box(55,y,670,165,(255,255,255),GREEN)
-    icon(ic,130,y+82,76); wrapped(190,y+32,title,500,29,INK,True,4,1); wrapped(190,y+80,detail,500,23,INK2,False,5,2)
+    if pic:
+        photo(pic,72,y+17,150,130)
+        tx=245; mw=450
+    else:
+        icon(ic,130,y+82,76); tx=190; mw=500
+    wrapped(tx,y+32,title,mw,29,INK,True,4,1); wrapped(tx,y+80,detail,mw,23,INK2,False,5,2)
     d.line([725,y+82,900,535],fill=GREEN,width=4)
-for i,(ic,title,detail) in enumerate(right):
+for i,(ic,title,detail,pic) in enumerate(right):
     y=380+i*205; box(1675,y,670,165,(255,255,255),GREEN)
-    icon(ic,1750,y+82,76); wrapped(1810,y+32,title,500,29,INK,True,4,1); wrapped(1810,y+80,detail,500,23,INK2,False,5,2)
+    if pic:
+        photo(pic,1692,y+17,150,130)
+        tx=1865; mw=450
+    else:
+        icon(ic,1750,y+82,76); tx=1810; mw=500
+    wrapped(tx,y+32,title,mw,29,INK,True,4,1); wrapped(tx,y+80,detail,mw,23,INK2,False,5,2)
     d.line([1500,535,1675,y+82],fill=GREEN,width=4)
 # Soil / causes. The explanatory detail is inside each root card.
 d.line([55,1055,2345,1055],fill=BROWN,width=7)
 centered(155,1060,"SUELO",25,BROWN)
 centered(950,1090,"RAÍCES: CAUSAS",29,BROWN)
-roots=[("cow","Ganadería extensiva","Los potreros reemplazan la selva."),("field","Agricultura temporal","Maíz y otros cultivos avanzan."),("saw","Tala y leña","Corta árboles y fragmenta el bosque."),("house","Caminos y casas","Abren nuevas áreas de vegetación."),("plan","Sin ordenamiento","Faltan reglas y opciones sostenibles.")]
-for i,(ic,title,detail) in enumerate(roots):
+roots=[("cow","Ganadería extensiva","Los potreros reemplazan la selva.",PHOTO_PASTURE),("field","Agricultura temporal","Maíz y otros cultivos avanzan.",PHOTO_CROPS),("saw","Tala y leña","Corta árboles y fragmenta el bosque.",None),("house","Caminos y casas","Abren nuevas áreas de vegetación.",None),("plan","Sin ordenamiento","Faltan reglas y opciones sostenibles.",None)]
+for i,(ic,title,detail,pic) in enumerate(roots):
     x=45+i*465; box(x,1140,445,270,BROWN_L,BROWN)
-    icon(ic,x+78,1240,78)
-    centered(x+280,1170,title,24,BROWN)
-    # Short lines are deliberately wrapped within every cause card.
-    wrapped(x+145,1230,detail,270,21,INK2,False,5,3)
+    if pic:
+        centered(x+222,1165,title,23,BROWN)
+        wrapped(x+22,1202,detail,400,20,INK2,False,4,2)
+        photo(pic,x+25,1260,395,130,outline=BROWN)
+    else:
+        icon(ic,x+78,1240,78)
+        centered(x+280,1170,title,24,BROWN)
+        # Short lines are deliberately wrapped within every cause card.
+        wrapped(x+145,1230,detail,270,21,INK2,False,5,3)
     d.line([x+222,1055,x+222,1140],fill=BROWN,width=4)
 # A brief local indicator and a practical action are still within the diagram canvas.
-centered(W//2,1470,"En Veracruz (2001–2018): 239 768 ha deforestadas; principalmente para praderas y agricultura.",22,MUTED,False)
+centered(W//2,1450,"En Veracruz (2001–2018): 239 768 ha deforestadas; la mayoría pasó a praderas y agricultura.",21,MUTED,False)
+centered(W//2,1510,"Imágenes: Diario Plaza Mayor • Mongabay • SAGE Journals • Mexico News Daily • La Crónica de Hoy • ENDESU.",17,MUTED,False)
 img.save(TREE_PNG)
 print("Árbol:", TREE_PNG, img.size)
 
