@@ -152,19 +152,20 @@ for i,(pic,title,detail) in enumerate(solutions):
     centered(x+345,210,title,27,GREEN_D)
     centered(x+345,260,detail,21,INK2,False)
 # Trunk, with locality data.
-box(900,425,600,230,BROWN,BROWN)
-centered(1200,438,"DEFORESTACIÓN",39,(255,255,255))
-centered(1200,484,"EN PAPANTLA",39,(255,255,255))
-centered(1200,533,"Solo queda cerca del 9% de bosque",24,(255,232,206),False)
-centered(1200,565,"≈ 13 000 ha de bosque natural (2020)",21,(255,232,206),False)
-centered(1200,598,"58% agricultura  •  32% pastizales",22,(255,232,206),False)
-centered(1200,628,"Veracruz: 239 768 ha deforestadas (2001–2018)",18,(255,232,206),False)
+box(900,425,600,245,BROWN,BROWN)
+centered(1200,435,"DEFORESTACIÓN",38,(255,255,255))
+centered(1200,477,"EN PAPANTLA",38,(255,255,255))
+centered(1200,521,"Bosque municipal: 130.5 km² (9%)",21,(255,232,206),False)
+centered(1200,550,"≈ 13 000 ha de bosque natural (GFW, 2020)",18,(255,232,206),False)
+centered(1200,578,"Agricultura: 846.9 km² (58%)",19,(255,232,206),False)
+centered(1200,604,"Pastizales: 463.4 km² (32%)",19,(255,232,206),False)
+centered(1200,634,"Veracruz: 239 768 ha deforestadas (2001–18)",16,(255,232,206),False)
 d.line([1200,335,1200,425],fill=BROWN,width=9)
-d.line([1200,655,1200,1055],fill=BROWN,width=9)
+d.line([1200,670,1200,1055],fill=BROWN,width=9)
 # Consequences: six branches, each one has an illustration and an in-diagram explanation.
 centered(390,335,"RAMAS: CONSECUENCIAS",28,GREEN_D)
 centered(2010,335,"RAMAS: CONSECUENCIAS",28,GREEN_D)
-left=[("bird","Biodiversidad","Desaparecen especies; se afectan los polinizadores de la vainilla y la pesca costera.",None),("soil","Suelo y erosión","La lluvia arrastra tierra fértil; baja la productividad de los cultivos.",None),("water","Agua","Se filtra menos agua: sequías en estiaje e inundaciones en lluvias.",None)]
+left=[("bird","Biodiversidad","Desaparecen especies; se afectan los polinizadores de la vainilla y la pesca costera.",None),("soil","Suelo y erosión","La lluvia arrastra tierra fértil; baja la productividad de los cultivos.",None),("water","Agua","Menos recarga de los ríos Tecolutla y Cazones; más sequía e inundación.",None)]
 right=[("sun","Clima local","Menos sombra: aumenta el calor y se libera el carbono almacenado.",PHOTO_LOSSMAP),("people","Comunidad","Se afectan la cultura totonaca, la salud y lugares como El Tajín.",PHOTO_RESTORE),("bars","Economía","Cultivos, ganado y pesca quedan expuestos; suben los daños y gastos.",None)]
 for i,(ic,title,detail,pic) in enumerate(left):
     y=380+i*205; box(55,y,670,165,(255,255,255),GREEN)
