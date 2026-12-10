@@ -2,13 +2,13 @@
 """PDF imprimible de la tarea (informe) + imagen del diagrama de árbol con PIL."""
 import os, textwrap
 from PIL import Image, ImageDraw, ImageFont
-from reportlab.lib.pagesizes import A4
+from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import mm
 from reportlab.lib.colors import HexColor, white, black
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_LEFT, TA_CENTER, TA_JUSTIFY
-from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-                                Image as RLImage, PageBreak, HRFlowable, KeepTogether)
+from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer, Table, TableStyle,
+                                Image as RLImage, PageBreak, NextPageTemplate, HRFlowable, KeepTogether)
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
@@ -22,66 +22,151 @@ def F(sz, bold=False):
     return ImageFont.truetype(TTF + ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"), sz)
 
 # ---------------- Imagen del diagrama de árbol ----------------
-# Version entera estilo alumno: solo palabras cortas en cada caja para que no se salgan.
-W, H = 2400, 1500
+# Infografía completa para imprimir en una hoja horizontal: los datos y explicaciones
+# quedan dentro de cada parte del árbol, con pequeños dibujos hechos a mano en PIL.
+W, H = 2400, 1600
 img = Image.new("RGB", (W, H), (255, 255, 255))
 d = ImageDraw.Draw(img)
 GREEN = (27, 122, 77); GREEN_D = (15, 92, 56); GREEN_L = (227, 242, 233)
 BROWN = (122, 74, 33); BROWN_L = (245, 232, 216); INK = (20, 43, 30); INK2 = (46, 68, 58); MUTED = (91, 107, 98)
+GOLD = (212, 157, 53); BLUE = (47, 130, 177); SKY = (226, 241, 248); RED = (185, 89, 64)
 
-def box(x, y, w, h, fill, outline, width=4, radius=20):
+def box(x, y, w, h, fill, outline, width=4, radius=22):
     d.rounded_rectangle([x, y, x+w, y+h], radius=radius, fill=fill, outline=outline, width=width)
-def ctext(cx, y, lines, size=34, color=INK, bold=True, lh=44):
-    f = F(size, bold)
-    for i, ln in enumerate(lines):
-        tw = d.textlength(ln, font=f)
-        d.text((cx - tw/2, y + i*lh), ln, fill=color, font=f)
-def ltext(x, y, lines, size=30, color=INK2, bold=False, lh=40):
-    f = F(size, bold)
-    for i, ln in enumerate(lines):
-        d.text((x, y + i*lh), ln, fill=color, font=f)
+def centered(cx, y, text, size=30, color=INK, bold=True):
+    f=F(size,bold); tw=d.textlength(text,font=f); d.text((cx-tw/2,y),text,font=f,fill=color)
+def wrapped(x, y, text, maxw, size=24, color=INK2, bold=False, linegap=7, maxlines=3):
+    f=F(size,bold); words=text.split(); lines=[]; cur=''
+    for word in words:
+        trial=(cur+' '+word).strip()
+        if d.textlength(trial,font=f) <= maxw or not cur: cur=trial
+        else: lines.append(cur); cur=word
+    if cur: lines.append(cur)
+    lines=lines[:maxlines]
+    for i,line in enumerate(lines): d.text((x,y+i*(size+linegap)),line,font=f,fill=color)
+    return len(lines)*(size+linegap)
+def icon(kind, cx, cy, s=78):
+    # Doodles vectoriales sencillos, como ilustraciones escolares.
+    q=GREEN_D; sw=max(4,int(s/15))
+    def ln(points, fill=q, width=sw): d.line(points,fill=fill,width=width,joint="curve")
+    if kind in ("tree","sapling","forest"):
+        ln([(cx,cy+s*.45),(cx,cy-s*.05)],BROWN,sw)
+        d.ellipse([cx-s*.38,cy-s*.52,cx-s*.02,cy-s*.12],fill=GREEN_L,outline=q,width=sw)
+        d.ellipse([cx-s*.03,cy-s*.62,cx+s*.36,cy-s*.18],fill=GREEN_L,outline=q,width=sw)
+        if kind=="forest":
+            ln([(cx-s*.25,cy+s*.4),(cx-s*.25,cy+s*.03)],BROWN,sw)
+            d.ellipse([cx-s*.48,cy-s*.1,cx-s*.03,cy+s*.23],fill=GREEN_L,outline=q,width=sw)
+            ln([(cx+s*.25,cy+s*.4),(cx+s*.25,cy+s*.03)],BROWN,sw)
+            d.ellipse([cx+s*.02,cy-s*.1,cx+s*.47,cy+s*.23],fill=GREEN_L,outline=q,width=sw)
+    elif kind in ("leaf","vanilla"):
+        ln([(cx-s*.38,cy+s*.32),(cx+s*.35,cy-s*.35)],GREEN_D,sw)
+        for px,py,sgn in [(-.2,.16,1),(.0,-.02,-1),(.2,-.22,1)]:
+            x=cx+px*s; y=cy+py*s
+            d.ellipse([x-s*.23,y-s*.12,x+s*.05,y+s*.12],fill=GREEN_L,outline=q,width=sw)
+        if kind=="vanilla":
+            d.ellipse([cx+s*.19,cy+s*.1,cx+s*.34,cy+s*.33],fill=(250,233,164),outline=GOLD,width=sw//2)
+    elif kind=="cow":
+        d.rounded_rectangle([cx-s*.38,cy-s*.18,cx+s*.20,cy+s*.18],radius=8,fill=(255,255,255),outline=BROWN,width=sw)
+        d.ellipse([cx+s*.12,cy-s*.25,cx+s*.4,cy+s*.06],fill=(255,255,255),outline=BROWN,width=sw)
+        for dx in [-.25,.08]: ln([(cx+dx*s,cy+s*.17),(cx+dx*s,cy+s*.43)],BROWN,sw)
+        ln([(cx+s*.35,cy-s*.18),(cx+s*.44,cy-s*.3)],BROWN,sw)
+        d.ellipse([cx-s*.17,cy-s*.1,cx-s*.06,cy+s*.01],fill=BROWN)
+    elif kind=="field":
+        for j in range(3):
+            yy=cy-s*.22+j*s*.22
+            ln([(cx-s*.4,yy),(cx+s*.4,yy-s*.1)],GREEN,sw)
+            for k in range(3):
+                xx=cx-s*.25+k*s*.25
+                ln([(xx,yy),(xx,yy-s*.12)],GREEN_D,max(3,sw-1))
+    elif kind=="saw":
+        d.polygon([(cx-s*.40,cy-s*.24),(cx+s*.30,cy-s*.24),(cx+s*.40,cy),(cx-s*.30,cy)],fill=(238,238,230),outline=BROWN)
+        ln([(cx-s*.38,cy-s*.22),(cx-s*.28,cy-s*.33),(cx-s*.18,cy-s*.22),(cx-s*.08,cy-s*.33),(cx+s*.02,cy-s*.22),(cx+s*.12,cy-s*.33),(cx+s*.25,cy-s*.22)],BROWN,max(3,sw-1))
+        d.ellipse([cx+s*.16,cy-s*.08,cx+s*.46,cy+s*.21],fill=BROWN_L,outline=BROWN,width=sw)
+    elif kind=="house":
+        d.rectangle([cx-s*.3,cy-s*.08,cx+s*.3,cy+s*.35],fill=(255,255,255),outline=BROWN,width=sw)
+        d.polygon([(cx-s*.4,cy-s*.08),(cx,cy-s*.4),(cx+s*.4,cy-s*.08)],fill=BROWN_L,outline=BROWN)
+        d.rectangle([cx-s*.08,cy+s*.12,cx+s*.08,cy+s*.35],outline=BROWN,width=max(3,sw-1))
+    elif kind=="plan":
+        d.rectangle([cx-s*.34,cy-s*.32,cx+s*.34,cy+s*.34],fill=(255,255,255),outline=BLUE,width=sw)
+        for k in range(3): ln([(cx-s*.22,cy-s*.17+k*s*.2),(cx+s*.2,cy-s*.17+k*s*.2)],BLUE,max(3,sw-1))
+    elif kind=="water":
+        pts=[(cx,cy-s*.46),(cx-s*.34,cy+s*.02),(cx-s*.28,cy+s*.28),(cx,cy+s*.42),(cx+s*.28,cy+s*.28),(cx+s*.34,cy+s*.02),(cx,cy-s*.46)]
+        d.polygon(pts,fill=SKY,outline=BLUE); d.arc([cx-s*.2,cy-s*.03,cx+s*.18,cy+s*.27],20,150,fill=BLUE,width=sw)
+    elif kind=="soil":
+        d.rectangle([cx-s*.4,cy-s*.18,cx+s*.4,cy+s*.36],fill=(226,202,165),outline=BROWN,width=sw)
+        ln([(cx-s*.4,cy),(cx+s*.4,cy)],BROWN,sw)
+        ln([(cx,cy-s*.18),(cx,cy-s*.43)],GREEN_D,sw)
+        ln([(cx,cy-s*.05),(cx-s*.2,cy+s*.17)],BROWN,sw)
+        ln([(cx,cy-s*.05),(cx+s*.19,cy+s*.17)],BROWN,sw)
+    elif kind=="sun":
+        d.ellipse([cx-s*.22,cy-s*.22,cx+s*.22,cy+s*.22],fill=(255,220,119),outline=GOLD,width=sw)
+        for a in range(0,360,45):
+            import math
+            x1=cx+math.cos(math.radians(a))*s*.31; y1=cy+math.sin(math.radians(a))*s*.31
+            x2=cx+math.cos(math.radians(a))*s*.47; y2=cy+math.sin(math.radians(a))*s*.47
+            ln([(x1,y1),(x2,y2)],GOLD,max(3,sw-1))
+    elif kind=="people":
+        for dx in [-.22,.22]:
+            d.ellipse([cx+dx*s-s*.10,cy-s*.36,cx+dx*s+s*.10,cy-s*.16],fill=(255,224,186),outline=BROWN,width=max(3,sw-1))
+            ln([(cx+dx*s,cy-s*.15),(cx+dx*s,cy+s*.25)],BLUE,sw)
+            ln([(cx+dx*s,cy),(cx+dx*s-s*.13,cy+s*.14)],BLUE,max(3,sw-1)); ln([(cx+dx*s,cy),(cx+dx*s+s*.13,cy+s*.14)],BLUE,max(3,sw-1))
+    elif kind=="bars":
+        d.line([(cx-s*.38,cy+s*.34),(cx+s*.38,cy+s*.34)],fill=BROWN,width=sw)
+        for j,h in enumerate([.34,.55,.75]):
+            xx=cx-s*.27+j*s*.26
+            d.rectangle([xx,cy+s*.34-s*h,xx+s*.14,cy+s*.34],fill=[GREEN,BLUE,GOLD][j])
+    elif kind=="bird":
+        ln([(cx-s*.34,cy),(cx-s*.12,cy-s*.18),(cx,cy),(cx+s*.18,cy-s*.2),(cx+s*.34,cy)],GREEN_D,sw)
+    elif kind=="grass":
+        for dx in [-.22,0,.22]: ln([(cx+dx*s,cy+s*.32),(cx+dx*s-s*.1,cy-s*.12)],GREEN_D,sw); ln([(cx+dx*s,cy+s*.32),(cx+dx*s+s*.1,cy-s*.12)],GREEN_D,sw)
 
-ctext(W//2, 20, ["Diagrama de árbol"], size=52, color=INK, lh=60)
-ctext(W//2, 85, ["Deterioro ambiental en Papantla por la deforestación"], size=32, color=INK2, bold=False)
-ctext(W//2, 130, ["Raíces = causas  •  Tronco = deforestación  •  Ramas = consecuencias  •  Copa = soluciones"], size=26, color=MUTED, bold=False)
-d.text((60, 185), "COPA", fill=GREEN_D, font=F(30, True))
-copa = ["Reforestación", "Vainilla con sombra", "Silvopastoriles"]
-for i, t in enumerate(copa):
-    x = 520 + i*460
-    box(x, 180, 420, 100, GREEN_L, GREEN)
-    ctext(x+210, 205, [t], size=32, color=GREEN_D)
-box(900, 400, 600, 160, BROWN, BROWN)
-ctext(1200, 420, ["DEFORESTACIÓN", "EN PAPANTLA"], size=40, color=(255,255,255), lh=48)
-ctext(1200, 515, ["solo queda 9% de bosque"], size=28, color=(245,232,216), bold=False)
-d.line([1200, 280, 1200, 400], fill=BROWN, width=8)
-d.line([1200, 560, 1200, 920], fill=BROWN, width=8)
-d.text((60, 300), "RAMAS - CONSECUENCIAS", fill=GREEN_D, font=F(28, True))
-d.text((1750, 300), "RAMAS - CONSECUENCIAS", fill=GREEN_D, font=F(28, True))
-left = ["Pérdida de biodiversidad", "Erosión del suelo", "Falta de agua"]
-right = ["Más CO2 y calor", "Daño a la comunidad", "Pérdidas económicas"]
-for i, t in enumerate(left):
-    y = 350 + i*190
-    box(60, y, 660, 140, (255,255,255), GREEN)
-    ctext(390, y+45, [t], size=34, color=INK)
-    d.line([720, y+70, 900, 480], fill=GREEN, width=4)
-for i, t in enumerate(right):
-    y = 350 + i*190
-    box(1680, y, 660, 140, (255,255,255), GREEN)
-    ctext(2010, y+45, [t], size=34, color=INK)
-    d.line([1500, 480, 1680, y+70], fill=GREEN, width=4)
-d.line([60, 920, 2340, 920], fill=BROWN, width=6)
-d.text((60, 930), "SUELO", fill=BROWN, font=F(26, True))
-d.text((60, 970), "RAÍCES - CAUSAS", fill=BROWN, font=F(28, True))
-roots = [["Ganadería", "extensiva"], ["Agricultura", "temporal"], ["Tala ilegal"], ["Asentamientos"], ["Sin ordenamiento"]]
-for i, lines in enumerate(roots):
-    x = 60 + i*460
-    box(x, 1030, 420, 120, BROWN_L, BROWN)
-    if len(lines) == 1:
-        ctext(x+210, 1070, lines, size=32, color=BROWN)
-    else:
-        ctext(x+210, 1045, lines, size=32, color=BROWN, lh=40)
-    d.line([x+210, 920, x+210, 1030], fill=BROWN, width=4)
-ltext(60, 1220, ["Cómo leerlo: las raíces (abajo) causan la deforestación (tronco), que produce las consecuencias (ramas).", "La copa (arriba) muestra las soluciones. La explicación de cada rama está en el texto."], size=28, color=MUTED)
+# Title and legend are part of the printable diagram itself.
+centered(W//2, 20, "Diagrama de árbol", size=54, color=INK)
+centered(W//2, 88, "Deterioro ambiental local por deforestación en Papantla", size=34, color=INK2, bold=False)
+centered(W//2, 136, "Raíces: causas   •   Tronco: problema   •   Ramas: efectos   •   Copa: soluciones", size=27, color=MUTED, bold=False)
+# Copa: solutions, concise detail stays inside each card.
+centered(170, 205, "COPA", 30, GREEN_D)
+solutions=[("tree","Reforestación nativa","Recuperar laderas y riberas"),("vanilla","Vainilla bajo sombra","Árboles + cultivo local"),("cow","Potreros con árboles","Silvopastoreo y suelo vivo")]
+for i,(ic,title,detail) in enumerate(solutions):
+    x=390+i*550; box(x,185,520,150,GREEN_L,GREEN)
+    icon(ic,x+78,260,78)
+    centered(x+320,210,title,29,GREEN_D)
+    centered(x+320,260,detail,22,INK2,False)
+# Trunk, with locality data.
+box(900,445,600,190,BROWN,BROWN)
+centered(1200,465,"DEFORESTACIÓN",40,(255,255,255))
+centered(1200,515,"EN PAPANTLA",40,(255,255,255))
+centered(1200,570,"Solo queda cerca del 9% de bosque",25,(255,232,206),False)
+centered(1200,603,"≈ 13 000 ha de bosque natural (2020)",20,(255,232,206),False)
+d.line([1200,335,1200,445],fill=BROWN,width=9)
+d.line([1200,635,1200,1055],fill=BROWN,width=9)
+# Consequences: six branches, each one has an illustration and an in-diagram explanation.
+centered(390,335,"RAMAS: CONSECUENCIAS",28,GREEN_D)
+centered(2010,335,"RAMAS: CONSECUENCIAS",28,GREEN_D)
+left=[("bird","Biodiversidad","Se pierden plantas, animales y polinizadores."),("soil","Suelo y erosión","La lluvia arrastra tierra fértil sin raíces."),("water","Agua","Menos retención; sequías y más inundaciones.")]
+right=[("sun","Clima local","Menos sombra; más calor y CO₂ liberado."),("people","Comunidad","Afecta la vida totonaca, salud y El Tajín."),("bars","Economía","Riesgo para cultivos, pesca e ingresos.")]
+for i,(ic,title,detail) in enumerate(left):
+    y=380+i*205; box(55,y,670,165,(255,255,255),GREEN)
+    icon(ic,130,y+82,76); wrapped(190,y+32,title,500,29,INK,True,4,1); wrapped(190,y+80,detail,500,23,INK2,False,5,2)
+    d.line([725,y+82,900,535],fill=GREEN,width=4)
+for i,(ic,title,detail) in enumerate(right):
+    y=380+i*205; box(1675,y,670,165,(255,255,255),GREEN)
+    icon(ic,1750,y+82,76); wrapped(1810,y+32,title,500,29,INK,True,4,1); wrapped(1810,y+80,detail,500,23,INK2,False,5,2)
+    d.line([1500,535,1675,y+82],fill=GREEN,width=4)
+# Soil / causes. The explanatory detail is inside each root card.
+d.line([55,1055,2345,1055],fill=BROWN,width=7)
+centered(155,1060,"SUELO",25,BROWN)
+centered(950,1090,"RAÍCES: CAUSAS",29,BROWN)
+roots=[("cow","Ganadería extensiva","Los potreros reemplazan la selva."),("field","Agricultura temporal","Maíz y otros cultivos avanzan."),("saw","Tala y leña","Corta árboles y fragmenta el bosque."),("house","Caminos y casas","Abren nuevas áreas de vegetación."),("plan","Sin ordenamiento","Faltan reglas y opciones sostenibles.")]
+for i,(ic,title,detail) in enumerate(roots):
+    x=45+i*465; box(x,1140,445,270,BROWN_L,BROWN)
+    icon(ic,x+78,1240,78)
+    centered(x+280,1170,title,24,BROWN)
+    # Short lines are deliberately wrapped within every cause card.
+    wrapped(x+145,1230,detail,270,21,INK2,False,5,3)
+    d.line([x+222,1055,x+222,1140],fill=BROWN,width=4)
+# A brief local indicator and a practical action are still within the diagram canvas.
+centered(W//2,1470,"En Veracruz (2001–2018): 239 768 ha deforestadas; principalmente para praderas y agricultura.",22,MUTED,False)
 img.save(TREE_PNG)
 print("Árbol:", TREE_PNG, img.size)
 
@@ -112,8 +197,11 @@ sCellW = ParagraphStyle("CellW", parent=sCell, fontName=FNB, textColor=white)
 
 # Sin encabezado ni pie de pagina (hoja limpia para imprimir)
 
-doc = SimpleDocTemplate(OUT_PDF, pagesize=A4, leftMargin=15*mm, rightMargin=15*mm, topMargin=14*mm, bottomMargin=12*mm,
-                        title="Tarea 2 y 3 — Huella hídrica y de carbono + Deforestación en Papantla", author="Tarea escolar — Papantla, Veracruz")
+doc = BaseDocTemplate(OUT_PDF, title="Huella hídrica, huella de carbono y deforestación en Papantla", author="Trabajo escolar")
+portrait_frame = Frame(15*mm, 12*mm, A4[0]-30*mm, A4[1]-26*mm, id="portrait_frame", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+land = landscape(A4)
+land_frame = Frame(10*mm, 10*mm, land[0]-20*mm, land[1]-20*mm, id="landscape_frame", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+doc.addPageTemplates([PageTemplate(id="portrait", frames=[portrait_frame], pagesize=A4), PageTemplate(id="landscape", frames=[land_frame], pagesize=land)])
 story = []
 def P(text, style=sBody): story.append(Paragraph(text, style))
 def B(text): story.append(Paragraph(text, sBullet, bulletText="•"))
@@ -204,18 +292,11 @@ P("4 &nbsp; Papantla: contexto y causas de la deforestación", sH1)
 P("Papantla está en la costa norte de Veracruz, en la región <b>Totonacapan</b> (zona arqueológica El Tajín, vainilla). Su vegetación original era <b>selva mediana subperennifolia</b>, con selvas inundables, popales y tulares en la costa, y ríos de las cuencas de Tecolutla y Cazones. Hoy el territorio está transformado: de <b>1 458.5 km²</b>, <b>846.9 km² (58 %) son agricultura</b>, <b>463.4 km² (32 %) pastizales</b> y solo <b>130.5 km² (9 %) vegetación secundaria/bosque</b> (INEGI). Global Forest Watch reporta <b>13 000 ha de bosque natural en 2020 (9.0 %)</b> y una pérdida de <b>200 ha ≈ 95 kt de CO₂</b>. La producción que presiona el bosque incluye maíz (26 460 ha), plátano (1 830 ha) y ganadería bovina (4 698 t de carne), con 100 % de agricultura de temporal (SIAP 2013).", sBody)
 P("En Veracruz, la CONAFOR / Sistema Nacional de Monitoreo Forestal registró <b>239 768 ha deforestadas entre 2001 y 2018 (13 320 ha/año)</b>: 192 240 ha pasaron a praderas, 44 563 ha a agricultura y 2 965 ha a asentamientos; el 78 % del impacto fue en selvas cálido-húmedas, el ecosistema de Papantla. Las <b>causas (raíces del diagrama)</b> son: <b>1)</b> ganadería extensiva (la principal; 50.6 % de Veracruz es ganadería), <b>2)</b> agricultura temporal con roza-tumba-quema, <b>3)</b> tala clandestina y leña, <b>4)</b> asentamientos y caminos, y <b>5)</b> falta de ordenamiento territorial y de alternativas económicas. El resultado es un paisaje fragmentado: monocultivos, potreros, acahuales y pequeños parches de selva solo en las cimas de los cerros.", sBody)
 
+story.append(NextPageTemplate("landscape"))
 story.append(PageBreak())
-P("Diagrama de árbol", ParagraphStyle("TreeTitle", parent=sTitle, alignment=TA_CENTER, fontSize=24, leading=28))
-P("Deterioro ambiental en Papantla por la deforestación", ParagraphStyle("TreeSub", parent=sBody, alignment=TA_CENTER, fontSize=12, leading=15, textColor=C_MUTED))
-P("Raíces = causas &nbsp;•&nbsp; Tronco = deforestación &nbsp;•&nbsp; Ramas = consecuencias &nbsp;•&nbsp; Copa = soluciones", ParagraphStyle("TreeLeg", parent=sSmall, alignment=TA_CENTER))
-SP(4)
-story.append(RLImage(TREE_PNG, width=180*mm, height=112*mm))
-SP(6)
-P("Más información del diagrama", sH2)
-P("<b>Raíces (causas).</b> La ganadería extensiva es la causa principal en Veracruz: ocupa 50.6 % del estado y en Papantla los pastizales ya son 463.4 km². La agricultura temporal de maíz (26 460 ha) y plátano (1 830 ha) usa roza-tumba-quema y, cuando el suelo se agota, se abre nueva selva. La tala ilegal y la leña fragmentan el bosque en parches pequeños. Los asentamientos y caminos abren el bosque y traen más presión. Sin ordenamiento territorial ni alternativas económicas, el bosque se ve como terreno libre para convertir.", sBody)
-P("<b>Tronco (deforestación).</b> La vegetación original de Papantla era selva mediana subperennifolia, con selvas inundables y tulares en la costa. Hoy solo queda 9 % de cobertura forestal (130.5 km² de 1 458.5 km²; Global Forest Watch: 13 000 ha de bosque natural en 2020). La pérdida reportada es de 200 ha, equivalente a 95 kt de CO₂. En todo Veracruz se deforestaron 239 768 ha entre 2001 y 2018 (13 320 ha/año), y el 78 % fue en selvas cálido-húmedas como la de Papantla.", sBody)
-P("<b>Ramas (consecuencias).</b> Al perder la selva se pierde biodiversidad: desaparecen especies que no viven en potreros y se afectan los polinizadores de la vainilla, cultivo emblemático totonaco, así como la pesca costera que depende de manglares y selvas inundables. Sin raíces que sujeten la tierra hay erosión y el suelo fértil se va con la lluvia. El bosque captaba lluvia y regulaba los ríos Tecolutla y Cazones; sin él hay menos agua en secas e inundaciones en lluvias. Al talar y quemar se libera el CO₂ guardado y sube el calor local. Las comunidades totonacas, la zona de El Tajín y la salud se ven afectadas por el calor, el humo y la falta de agua. La agricultura de temporal y la pesca se vuelven vulnerables y los desastres salen más caros que conservar.", sBody)
-P("<b>Copa (soluciones).</b> Reforestar con especies nativas de selva mediana en laderas, riberas y corredores que conecten los parches que quedan. Cultivar vainilla bajo sombra y hacer agroforestería: el árbol da sombra al cultivo y el cultivo paga por cuidar el bosque. Los sistemas silvopastoriles ponen árboles dentro de los potreros para sombra, forraje y suelo vivo sin tumbar toda la selva. A esto se suman proteger ríos y manantiales, ordenar el territorio, vigilar la tala ilegal, educar en la escuela y el ejido, y el pago por servicios ambientales de la CONAFOR, que paga a las comunidades por conservar bosque, agua y carbono.", sBody)
+story.append(RLImage(TREE_PNG, width=277*mm, height=(277*1600/2400)*mm))
+story.append(NextPageTemplate("portrait"))
+story.append(PageBreak())
 
 P("6 &nbsp; Conclusiones y fuentes", sH1)
 B("La huella hídrica se calcula sumando verde + azul + gris; la de carbono, multiplicando dato de actividad por factor de emisión oficial. En ambos casos, la dieta y el consumo son lo que más pesa.")
