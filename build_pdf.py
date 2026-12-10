@@ -145,7 +145,7 @@ centered(W//2, 88, "Deterioro ambiental local por deforestación en Papantla", s
 centered(W//2, 136, "Raíces: causas   •   Tronco: problema   •   Ramas: efectos   •   Copa: soluciones", size=27, color=MUTED, bold=False)
 # Copa: solutions, concise detail stays inside each card.
 centered(170, 205, "COPA", 30, GREEN_D)
-solutions=[(PHOTO_FOREST,"Reforestación nativa","Recuperar laderas y riberas"),(PHOTO_VANILLA,"Vainilla bajo sombra","Árboles + cultivo local"),(PHOTO_PASTURE,"Potreros con árboles","Silvopastoreo y suelo vivo")]
+solutions=[(PHOTO_FOREST,"Reforestación nativa","Recupera laderas y riberas"),(PHOTO_VANILLA,"Vainilla bajo sombra","Conservar árboles y cultivo"),(PHOTO_PASTURE,"Potreros con árboles","Sombra, forraje y suelo vivo")]
 for i,(pic,title,detail) in enumerate(solutions):
     x=390+i*550; box(x,185,520,150,GREEN_L,GREEN)
     photo(pic,x+18,198,165,124)
@@ -164,8 +164,8 @@ d.line([1200,655,1200,1055],fill=BROWN,width=9)
 # Consequences: six branches, each one has an illustration and an in-diagram explanation.
 centered(390,335,"RAMAS: CONSECUENCIAS",28,GREEN_D)
 centered(2010,335,"RAMAS: CONSECUENCIAS",28,GREEN_D)
-left=[("bird","Biodiversidad","Se pierden plantas, animales y polinizadores.",None),("soil","Suelo y erosión","La lluvia arrastra tierra fértil sin raíces.",None),("water","Agua","Menos retención; sequías y más inundaciones.",None)]
-right=[("sun","Clima local","Menos sombra; más calor y CO₂ liberado.",PHOTO_LOSSMAP),("people","Comunidad","Afecta la vida totonaca, salud y El Tajín.",PHOTO_RESTORE),("bars","Economía","Riesgo para cultivos, pesca e ingresos.",None)]
+left=[("bird","Biodiversidad","Desaparecen especies; se afectan los polinizadores de la vainilla y la pesca costera.",None),("soil","Suelo y erosión","La lluvia arrastra tierra fértil; baja la productividad de los cultivos.",None),("water","Agua","Se filtra menos agua: sequías en estiaje e inundaciones en lluvias.",None)]
+right=[("sun","Clima local","Menos sombra: aumenta el calor y se libera el carbono almacenado.",PHOTO_LOSSMAP),("people","Comunidad","Se afectan la cultura totonaca, la salud y lugares como El Tajín.",PHOTO_RESTORE),("bars","Economía","Cultivos, ganado y pesca quedan expuestos; suben los daños y gastos.",None)]
 for i,(ic,title,detail,pic) in enumerate(left):
     y=380+i*205; box(55,y,670,165,(255,255,255),GREEN)
     if pic:
@@ -173,7 +173,7 @@ for i,(ic,title,detail,pic) in enumerate(left):
         tx=245; mw=450
     else:
         icon(ic,130,y+82,76); tx=190; mw=500
-    wrapped(tx,y+32,title,mw,29,INK,True,4,1); wrapped(tx,y+80,detail,mw,23,INK2,False,5,2)
+    wrapped(tx,y+32,title,mw,29,INK,True,4,1); wrapped(tx,y+77,detail,mw,20,INK2,False,4,3)
     d.line([725,y+82,900,535],fill=GREEN,width=4)
 for i,(ic,title,detail,pic) in enumerate(right):
     y=380+i*205; box(1675,y,670,165,(255,255,255),GREEN)
@@ -182,13 +182,13 @@ for i,(ic,title,detail,pic) in enumerate(right):
         tx=1865; mw=450
     else:
         icon(ic,1750,y+82,76); tx=1810; mw=500
-    wrapped(tx,y+32,title,mw,29,INK,True,4,1); wrapped(tx,y+80,detail,mw,23,INK2,False,5,2)
+    wrapped(tx,y+32,title,mw,29,INK,True,4,1); wrapped(tx,y+77,detail,mw,20,INK2,False,4,3)
     d.line([1500,535,1675,y+82],fill=GREEN,width=4)
 # Soil / causes. The explanatory detail is inside each root card.
 d.line([55,1055,2345,1055],fill=BROWN,width=7)
 centered(155,1060,"SUELO",25,BROWN)
 centered(950,1090,"RAÍCES: CAUSAS",29,BROWN)
-roots=[("Ganadería extensiva","Abrir potreros sustituye árboles; sin sombra el suelo se reseca.",PHOTO_PASTURE),("Agricultura temporal","Maíz y otros cultivos avanzan; el suelo queda expuesto.",PHOTO_CROPS),("Tala y leña","Cortar madera fragmenta hábitats y reduce la cobertura.",PHOTO_TALA),("Caminos y casas","Abren nuevos lotes y facilitan desmontes a los lados.",PHOTO_ROAD),("Sin ordenamiento","Sin acuerdos ni alternativas, no se conserva ni restaura.",PHOTO_FOREST)]
+roots=[("Ganadería extensiva","Abrir potreros sustituye árboles; el suelo se reseca y se pierde carbono.",PHOTO_PASTURE),("Agricultura temporal","Maíz y otros cultivos abren claros; el suelo queda expuesto a la erosión.",PHOTO_CROPS),("Tala y leña","Cortar madera o leña fragmenta hábitats y reduce la cobertura del bosque.",PHOTO_TALA),("Caminos y casas","Abren nuevos lotes, facilitan desmontes y separan los parches de selva.",PHOTO_ROAD),("Sin ordenamiento","Sin reglas comunes ni alternativas productivas, no se conserva ni restaura.",PHOTO_FOREST)]
 for i,(title,detail,pic) in enumerate(roots):
     x=45+i*465; box(x,1140,445,420,BROWN_L,BROWN)
     centered(x+222,1165,title,23,BROWN)
@@ -237,22 +237,7 @@ def B(text): story.append(Paragraph(text, sBullet, bulletText="•"))
 def SP(h=4): story.append(Spacer(1, h))
 
 P("Huella hídrica y huella de carbono", sTitle)
-SP(4)
-# Resumen box as table
-t = Table([[Paragraph("<b>Resultados de los ejercicios</b>", sCellW),
-            Paragraph("<b>Papantla</b>", sCellW)]], colWidths=[90*mm, 90*mm])
-t.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,-1), C_GREEN_D), ("BOX", (0,0), (-1,-1), 0.6, C_LINE),
-                       ("INNERGRID", (0,0), (-1,-1), 0.4, C_LINE), ("LEFTPADDING", (0,0), (-1,-1), 6), ("RIGHTPADDING", (0,0), (-1,-1), 6),
-                       ("TOPPADDING", (0,0), (-1,-1), 4), ("BOTTOMPADDING", (0,0), (-1,-1), 4)]))
-story.append(t)
-t2 = Table([[Paragraph("Huella hídrica personal: <b>2 680 L/día</b> (978 m³/año).<br/>Huella de carbono personal: <b>3.59 t CO₂e/año</b> (promedio de México ≈3.6 t).", sCell),
-             Paragraph("Solo queda <b>9 %</b> de cobertura forestal (130.5 km² de 1 458.5 km²). Agricultura 58 %, pastizales 32 %.", sCell)]],
-           colWidths=[90*mm, 90*mm])
-t2.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,-1), HexColor("#E3F2E9")), ("BOX", (0,0), (-1,-1), 0.6, C_LINE),
-                        ("INNERGRID", (0,0), (-1,-1), 0.4, C_LINE), ("LEFTPADDING", (0,0), (-1,-1), 6), ("RIGHTPADDING", (0,0), (-1,-1), 6),
-                        ("TOPPADDING", (0,0), (-1,-1), 6), ("BOTTOMPADDING", (0,0), (-1,-1), 6), ("VALIGN", (0,0), (-1,-1), "TOP")]))
-story.append(t2)
-
+SP(8)
 P("1 &nbsp; Huella hídrica: qué es y cómo se calcula", sH1)
 P("La <b>huella hídrica</b> es el volumen total de agua dulce utilizada, de forma directa e indirecta, para producir los bienes y servicios que consumimos (Water Footprint Network, WFN). No es solo el agua que bebemos: incluye el agua de lluvia, de riego y la necesaria para diluir la contaminación en cada etapa del ciclo de vida.", sBody)
 P("Tipos (WFN)", sH2)
