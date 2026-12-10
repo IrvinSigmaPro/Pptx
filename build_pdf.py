@@ -22,72 +22,66 @@ def F(sz, bold=False):
     return ImageFont.truetype(TTF + ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"), sz)
 
 # ---------------- Imagen del diagrama de árbol ----------------
-W, H = 2400, 1550
-img = Image.new("RGB", (W, H), (247, 250, 245))
+# Version entera estilo alumno: solo palabras cortas en cada caja para que no se salgan.
+W, H = 2400, 1500
+img = Image.new("RGB", (W, H), (255, 255, 255))
 d = ImageDraw.Draw(img)
 GREEN = (27, 122, 77); GREEN_D = (15, 92, 56); GREEN_L = (227, 242, 233)
 BROWN = (122, 74, 33); BROWN_L = (245, 232, 216); INK = (20, 43, 30); INK2 = (46, 68, 58); MUTED = (91, 107, 98)
 
-def box(x, y, w, h, fill, outline, width=3, radius=18):
+def box(x, y, w, h, fill, outline, width=4, radius=20):
     d.rounded_rectangle([x, y, x+w, y+h], radius=radius, fill=fill, outline=outline, width=width)
-def ctext(cx, y, lines, size=30, color=INK, bold=True, lh=38):
+def ctext(cx, y, lines, size=34, color=INK, bold=True, lh=44):
     f = F(size, bold)
     for i, ln in enumerate(lines):
         tw = d.textlength(ln, font=f)
         d.text((cx - tw/2, y + i*lh), ln, fill=color, font=f)
-def ltext(x, y, lines, size=28, color=INK2, bold=False, lh=36):
+def ltext(x, y, lines, size=30, color=INK2, bold=False, lh=40):
     f = F(size, bold)
     for i, ln in enumerate(lines):
         d.text((x, y + i*lh), ln, fill=color, font=f)
 
-# Título imagen
-ctext(W//2, 25, ["Diagrama de árbol: deterioro ambiental local", "por deforestación en Papantla, Veracruz"], size=42, color=INK, lh=52)
-d.text((60, 140), "COPA = SOLUCIONES", fill=GREEN_D, font=F(26, True))
-# Copa
-copa = [["Reforestación con", "especies nativas"], ["Agroforestería y", "vainilla con sombra"], ["Silvopastoriles +", "pago ambiental"]]
-for i, lines in enumerate(copa):
-    x = 620 + i*400
-    box(x, 165, 360, 110, GREEN_L, GREEN)
-    ctext(x+180, 185, lines, size=28, color=GREEN_D, lh=36)
-# Tronco
-box(950, 400, 500, 170, BROWN, BROWN)
-ctext(1200, 420, ["DEFORESTACIÓN", "EN PAPANTLA"], size=36, color=(255,255,255), lh=44)
-ctext(1200, 505, ["Solo queda 9 % de bosque"], size=26, color=(245,232,216), bold=False)
-d.line([1200, 275, 1200, 400], fill=BROWN, width=8)
-d.line([1200, 570, 1200, 900], fill=BROWN, width=8)
-# Ramas
-left = [("Pérdida de biodiversidad", ["Menos flora/fauna, polinizadores", "de la vainilla y pesca costera."]),
-        ("Erosión y suelo degradado", ["Sin raíces que sujeten, la lluvia", "se lleva la tierra fértil."]),
-        ("Agua alterada", ["Menos lluvia local, sequías,", "inundaciones y agua escasa."])]
-right = [("Más CO2 y calor local", ["Se libera el carbono del bosque;", "sube la temperatura."]),
-         ("Impacto social y cultural", ["Comunidades totonacas, El Tajín", "y salud afectados."]),
-         ("Impacto económico", ["Agricultura y pesca vulnerables;", "costos por desastres."])]
-d.text((60, 300), "RAMAS = CONSECUENCIAS", fill=GREEN_D, font=F(26, True))
-d.text((1900, 300), "RAMAS = CONSECUENCIAS", fill=GREEN_D, font=F(26, True))
-for i, (t, b) in enumerate(left):
-    y = 340 + i*180
-    box(60, y, 640, 150, (255,255,255), GREEN)
-    ltext(85, y+15, [t], size=30, color=INK, bold=True)
-    ltext(85, y+60, b, size=26, color=INK2)
-    d.line([700, y+75, 950, 485], fill=GREEN, width=4)
-for i, (t, b) in enumerate(right):
-    y = 340 + i*180
-    box(1700, y, 640, 150, (255,255,255), GREEN)
-    ltext(1725, y+15, [t], size=30, color=INK, bold=True)
-    ltext(1725, y+60, b, size=26, color=INK2)
-    d.line([1450, 485, 1700, y+75], fill=GREEN, width=4)
-# Suelo
-d.line([60, 900, 2340, 900], fill=BROWN, width=6)
-d.text((60, 910), "SUELO", fill=BROWN, font=F(24, True))
-d.text((60, 950), "RAÍCES = CAUSAS", fill=BROWN, font=F(26, True))
-roots = [["Ganadería", "extensiva"], ["Agricultura", "temporal"], ["Tala clandestina", "y leña"], ["Asentamientos", "y caminos"], ["Sin ordenamiento", "ni alternativas"]]
+ctext(W//2, 20, ["Diagrama de árbol"], size=52, color=INK, lh=60)
+ctext(W//2, 85, ["Deterioro ambiental en Papantla por la deforestación"], size=32, color=INK2, bold=False)
+ctext(W//2, 130, ["Raíces = causas  •  Tronco = deforestación  •  Ramas = consecuencias  •  Copa = soluciones"], size=26, color=MUTED, bold=False)
+d.text((60, 185), "COPA", fill=GREEN_D, font=F(30, True))
+copa = ["Reforestación", "Vainilla con sombra", "Silvopastoriles"]
+for i, t in enumerate(copa):
+    x = 520 + i*460
+    box(x, 180, 420, 100, GREEN_L, GREEN)
+    ctext(x+210, 205, [t], size=32, color=GREEN_D)
+box(900, 400, 600, 160, BROWN, BROWN)
+ctext(1200, 420, ["DEFORESTACIÓN", "EN PAPANTLA"], size=40, color=(255,255,255), lh=48)
+ctext(1200, 515, ["solo queda 9% de bosque"], size=28, color=(245,232,216), bold=False)
+d.line([1200, 280, 1200, 400], fill=BROWN, width=8)
+d.line([1200, 560, 1200, 920], fill=BROWN, width=8)
+d.text((60, 300), "RAMAS - CONSECUENCIAS", fill=GREEN_D, font=F(28, True))
+d.text((1750, 300), "RAMAS - CONSECUENCIAS", fill=GREEN_D, font=F(28, True))
+left = ["Pérdida de biodiversidad", "Erosión del suelo", "Falta de agua"]
+right = ["Más CO2 y calor", "Daño a la comunidad", "Pérdidas económicas"]
+for i, t in enumerate(left):
+    y = 350 + i*190
+    box(60, y, 660, 140, (255,255,255), GREEN)
+    ctext(390, y+45, [t], size=34, color=INK)
+    d.line([720, y+70, 900, 480], fill=GREEN, width=4)
+for i, t in enumerate(right):
+    y = 350 + i*190
+    box(1680, y, 660, 140, (255,255,255), GREEN)
+    ctext(2010, y+45, [t], size=34, color=INK)
+    d.line([1500, 480, 1680, y+70], fill=GREEN, width=4)
+d.line([60, 920, 2340, 920], fill=BROWN, width=6)
+d.text((60, 930), "SUELO", fill=BROWN, font=F(26, True))
+d.text((60, 970), "RAÍCES - CAUSAS", fill=BROWN, font=F(28, True))
+roots = [["Ganadería", "extensiva"], ["Agricultura", "temporal"], ["Tala ilegal"], ["Asentamientos"], ["Sin ordenamiento"]]
 for i, lines in enumerate(roots):
     x = 60 + i*460
-    box(x, 1000, 420, 130, BROWN_L, BROWN)
-    ctext(x+210, 1020, lines, size=28, color=BROWN, lh=36)
-    d.line([x+210, 900, x+210, 1000], fill=BROWN, width=4)
-# Leyenda pie
-ltext(60, 1200, ["Cómo leerlo:  las raíces (abajo) causan la deforestación (tronco, centro), que produce las consecuencias (ramas, lados).", "La copa (arriba) muestra las soluciones. Si no se atacan las raíces, el problema vuelve a crecer."], size=26, color=MUTED)
+    box(x, 1030, 420, 120, BROWN_L, BROWN)
+    if len(lines) == 1:
+        ctext(x+210, 1070, lines, size=32, color=BROWN)
+    else:
+        ctext(x+210, 1045, lines, size=32, color=BROWN, lh=40)
+    d.line([x+210, 920, x+210, 1030], fill=BROWN, width=4)
+ltext(60, 1220, ["Cómo leerlo: las raíces (abajo) causan la deforestación (tronco), que produce las consecuencias (ramas).", "La copa (arriba) muestra las soluciones. La explicación de cada rama está en el texto."], size=28, color=MUTED)
 img.save(TREE_PNG)
 print("Árbol:", TREE_PNG, img.size)
 

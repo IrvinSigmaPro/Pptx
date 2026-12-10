@@ -95,7 +95,7 @@ def line_shape(s, x1, y1, x2, y2, color=LINE, lw=1.25):
     conn.shadow.inherit = False
     return conn
 
-def txt_box(s, x, y, w, h, paragraphs, valign=MSO_ANCHOR.TOP):
+def txt_box(s, x, y, w, h, paragraphs, valign=MSO_ANCHOR.TOP, font_name=None):
     """paragraphs: list of dicts {runs:[(text,bold,color,size)], align, space_after, bullet, line_spacing}"""
     tx = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tx.text_frame
@@ -114,7 +114,7 @@ def txt_box(s, x, y, w, h, paragraphs, valign=MSO_ANCHOR.TOP):
             para.level = 0
         for (t, bold, color, size) in p["runs"]:
             r = para.add_run(); r.text = t
-            r.font.name = FONT; r.font.size = Pt(size); r.font.bold = bold
+            r.font.name = font_name or FONT; r.font.size = Pt(size); r.font.bold = bold
             r.font.color.rgb = color
     return tx
 
@@ -212,11 +212,12 @@ txt_box(s, 9.95, 2.68, 2.55, 0.5, [P([R("3  →  Papantla", True, INK, 13)], ali
 txt_box(s, 9.95, 3.08, 2.55, 0.85, [P([R("Diagrama de árbol:\ncausas → deforestación →\nconsecuencias → soluciones", False, MUTED, 9)], align=PP_ALIGN.CENTER, space_after=0, line_spacing=1.1)])
 line_shape(s, 10.4, 4.02, 12.05, 4.02, color=LINE, lw=0.75)
 txt_box(s, 9.95, 4.15, 2.55, 1.4, [
-    P([R("🌳  ", False, INK, 16), R("Raíces = causas", True, INK, 9.5)], align=PP_ALIGN.CENTER, space_after=2),
-    P([R("🪵  ", False, INK, 16), R("Tronco = deforestación", True, INK, 9.5)], align=PP_ALIGN.CENTER, space_after=2),
-    P([R("🌿  ", False, INK, 16), R("Ramas = consecuencias", True, INK, 9.5)], align=PP_ALIGN.CENTER, space_after=2),
-    P([R("☀️  ", False, INK, 16), R("Copa = soluciones", True, INK, 9.5)], align=PP_ALIGN.CENTER, space_after=0),
+    P([R("•  ", True, GREEN, 11), R("Raíces = causas", True, INK, 9.5)], align=PP_ALIGN.CENTER, space_after=2),
+    P([R("•  ", True, BROWN, 11), R("Tronco = deforestación", True, INK, 9.5)], align=PP_ALIGN.CENTER, space_after=2),
+    P([R("•  ", True, GREEN, 11), R("Ramas = consecuencias", True, INK, 9.5)], align=PP_ALIGN.CENTER, space_after=2),
+    P([R("•  ", True, GREEN, 11), R("Copa = soluciones", True, INK, 9.5)], align=PP_ALIGN.CENTER, space_after=0),
 ])
+txt_box(s, 0.6, 6.35, 8.6, 0.35, [P([R("Nombre: ______________________    Grupo: ______    Fecha: __________", False, INK2, 10)], space_after=0)])
 txt_box(s, 0.6, 6.85, 12.1, 0.3, [P([R("Tarea escolar  •  Papantla, Veracruz  •  Listo para exponer e imprimir", False, MUTED, 8.5)], space_after=0)])
 notes(s, "Portada. Presenta las dos entregas: (2) huella hídrica y de carbono investigadas y ejercitadas en plataforma digital, y (3) diagrama de árbol del deterioro ambiental local por deforestación en Papantla. Los tres números de abajo son los resultados de los ejercicios de las diapositivas 6 y 7 y el dato de cobertura forestal de Papantla (INEGI/GFW).")
 
@@ -529,80 +530,58 @@ txt_box(s, 0.8, 5.25, 11.7, 1.4, [
 ])
 notes(s, "Causas con datos CONAFOR/SNMF para Veracruz y estudios UV/INEGI para Papantla. Ganadería extensiva es la principal causa nacional y estatal; en Papantla se suma agricultura temporal, tala y falta de ordenamiento. El paisaje fragmentado es la evidencia local.")
 
-# ============================================================ 11 DIAGRAMA DE ÁRBOL (full slide)
-s = add_slide(); header(s, 11, "TAREA 3  •  DIAGRAMA DE ÁRBOL", "Diagrama de árbol: deterioro ambiental local por deforestación en Papantla", "Raíces = causas  •  Tronco = deforestación  •  Ramas = consecuencias  •  Copa = soluciones.  (Formas editables de PowerPoint)")
-footer(s)
-# --- COPA (soluciones) top ---
-txt_box(s, 0.55, 1.38, 2.0, 0.25, [P([R("☀️ COPA — SOLUCIONES", True, GREEN_D, 8)], space_after=0)])
-copa = [
-    "Reforestación\ncon especies nativas",
-    "Agroforestería y\nvainilla con sombra",
-    "Silvopastoriles +\npago ambiental",
-]
+# ============================================================ 11 DIAGRAMA DE ÁRBOL (diapositiva entera, estilo alumno)
+# Una sola diapositiva solo para el diagrama. Textos cortos en cada caja para que no se salgan.
+# Fuente Comic Sans MS (tipica de trabajo escolar) y fondo blanco tipo cuaderno.
+HAND = "Comic Sans MS"
+s = add_slide(bg=WHITE)
+rect(s, 0, 0, 13.333, 0.07, fill=GREEN, line=None)
+txt_box(s, 0.4, 0.18, 12.53, 0.5, [P([R("Diagrama de árbol", True, INK, 22)], align=PP_ALIGN.CENTER, space_after=0)], font_name=HAND)
+txt_box(s, 0.4, 0.68, 12.53, 0.35, [P([R("Deterioro ambiental en Papantla por la deforestación", False, INK2, 12)], align=PP_ALIGN.CENTER, space_after=0)], font_name=HAND)
+txt_box(s, 0.4, 1.02, 12.53, 0.3, [P([R("Raíces = causas   •   Tronco = deforestación   •   Ramas = consecuencias   •   Copa = soluciones", False, MUTED, 9)], align=PP_ALIGN.CENTER, space_after=0)], font_name=HAND)
+# --- COPA (arriba, soluciones) ---
+txt_box(s, 0.4, 1.42, 1.9, 0.3, [P([R("COPA", True, GREEN_D, 10)], space_after=0)], font_name=HAND)
+copa = ["Reforestación", "Vainilla con sombra", "Silvopastoriles"]
 for i, t in enumerate(copa):
-    x = 3.3 + i*2.45
-    rect(s, x, 1.38, 2.25, 0.72, fill=GREEN_L, line=GREEN, lw=1, radius=True)
-    txt_box(s, x+0.1, 1.45, 2.05, 0.6, [P([R(t, True, GREEN_D, 8.5)], align=PP_ALIGN.CENTER, space_after=0, line_spacing=1.05)])
-# --- TRONCO central ---
-# trunk shape
-rect(s, 5.55, 2.55, 2.23, 1.05, fill=BROWN, line=None, radius=True)
-txt_box(s, 5.65, 2.62, 2.03, 0.9, [
-    P([R("DEFORESTACIÓN", True, WHITE, 11)], align=PP_ALIGN.CENTER, space_after=1),
-    P([R("EN PAPANTLA", True, WHITE, 11)], align=PP_ALIGN.CENTER, space_after=2),
-    P([R("Solo queda 9 %\nde bosque", False, RGBColor(0xF5,0xE8,0xD8), 8)], align=PP_ALIGN.CENTER, space_after=0, line_spacing=1.05),
-])
-# trunk vertical line up to copa and down to roots
-line_shape(s, 6.66, 2.10, 6.66, 2.55, color=BROWN, lw=2.5)
-line_shape(s, 6.66, 3.60, 6.66, 5.05, color=BROWN, lw=2.5)
-# --- RAMAS laterales ---
-left = [
-    ("🌿  Pérdida de biodiversidad", "Menos flora/fauna, polinizadores de la vainilla y pesca costera."),
-    ("🪨  Erosión y suelo degradado", "Sin raíces que sujeten, la lluvia se lleva la tierra fértil."),
-    ("💧  Agua alterada", "Menos lluvia local, sequías, inundaciones y agua escasa."),
-]
-right = [
-    ("🌡️  Más CO₂ y calor local", "Se libera el carbono del bosque; sube la temperatura."),
-    ("🏘️  Impacto social y cultural", "Comunidades totonacas, El Tajín y salud afectados."),
-    ("💰  Impacto económico", "Agricultura y pesca vulnerables; costos por desastres."),
-]
-for i, (t, b) in enumerate(left):
-    y = 2.25 + i*0.95
-    rect(s, 0.55, y, 3.55, 0.85, fill=WHITE, line=GREEN, lw=1, radius=True)
-    txt_box(s, 0.7, y+0.07, 3.25, 0.72, [
-        P([R(t, True, INK, 9)], space_after=2),
-        P([R(b, False, INK2, 8.5)], space_after=0, line_spacing=1.05),
-    ])
-    line_shape(s, 4.10, y+0.42, 5.55, 3.07, color=GREEN, lw=1.5)
-for i, (t, b) in enumerate(right):
-    y = 2.25 + i*0.95
-    rect(s, 9.23, y, 3.55, 0.85, fill=WHITE, line=GREEN, lw=1, radius=True)
-    txt_box(s, 9.38, y+0.07, 3.25, 0.72, [
-        P([R(t, True, INK, 9)], space_after=2),
-        P([R(b, False, INK2, 8.5)], space_after=0, line_spacing=1.05),
-    ])
-    line_shape(s, 7.78, 3.07, 9.23, y+0.42, color=GREEN, lw=1.5)
-# labels ramas
-txt_box(s, 0.55, 2.05, 3.55, 0.22, [P([R("🌿 RAMAS — CONSECUENCIAS", True, GREEN_D, 8)], space_after=0)])
-txt_box(s, 9.23, 2.05, 3.55, 0.22, [P([R("🌿 RAMAS — CONSECUENCIAS", True, GREEN_D, 8)], space_after=0)])
-# ground line
-line_shape(s, 0.55, 5.05, 12.78, 5.05, color=BROWN, lw=2)
-txt_box(s, 0.55, 5.08, 3.0, 0.22, [P([R("—  SUELO  —", True, BROWN, 8)], space_after=0)])
-# --- RAÍCES (causas) bottom ---
-txt_box(s, 0.55, 5.32, 3.0, 0.22, [P([R("🌱 RAÍCES — CAUSAS", True, BROWN, 8)], space_after=0)])
-roots = [
-    "Ganadería\nextensiva",
-    "Agricultura\ntemporal",
-    "Tala clandestina\ny leña",
-    "Asentamientos\ny caminos",
-    "Sin ordenamiento\nni alternativas",
-]
+    x = 2.45 + i*2.87
+    rect(s, x, 1.42, 2.7, 0.75, fill=GREEN_L, line=GREEN, lw=1.25, radius=True)
+    txt_box(s, x+0.08, 1.42, 2.54, 0.75, [P([R(t, True, GREEN_D, 11)], align=PP_ALIGN.CENTER, space_after=0)], valign=MSO_ANCHOR.MIDDLE, font_name=HAND)
+# --- TRONCO (centro) ---
+rect(s, 5.16, 2.70, 3.0, 1.15, fill=BROWN, line=None, radius=True)
+txt_box(s, 5.26, 2.70, 2.8, 1.15, [
+    P([R("DEFORESTACIÓN", True, WHITE, 12)], align=PP_ALIGN.CENTER, space_after=1),
+    P([R("EN PAPANTLA", True, WHITE, 12)], align=PP_ALIGN.CENTER, space_after=3),
+    P([R("solo queda 9% de bosque", False, RGBColor(0xF5,0xE8,0xD8), 9)], align=PP_ALIGN.CENTER, space_after=0),
+], valign=MSO_ANCHOR.MIDDLE, font_name=HAND)
+line_shape(s, 6.66, 2.17, 6.66, 2.70, color=BROWN, lw=2.5)
+line_shape(s, 6.66, 3.85, 6.66, 6.05, color=BROWN, lw=2.5)
+# --- RAMAS (lados, consecuencias) - solo palabras cortas ---
+txt_box(s, 0.4, 2.28, 3.9, 0.3, [P([R("RAMAS - CONSECUENCIAS", True, GREEN_D, 9)], space_after=0)], font_name=HAND)
+txt_box(s, 9.03, 2.28, 3.9, 0.3, [P([R("RAMAS - CONSECUENCIAS", True, GREEN_D, 9)], align=PP_ALIGN.RIGHT, space_after=0)], font_name=HAND)
+left = ["Pérdida de biodiversidad", "Erosión del suelo", "Falta de agua"]
+right = ["Más CO2 y calor", "Daño a la comunidad", "Pérdidas económicas"]
+for i, t in enumerate(left):
+    y = 2.58 + i*1.20
+    rect(s, 0.4, y, 3.9, 0.95, fill=WHITE, line=GREEN, lw=1.25, radius=True)
+    txt_box(s, 0.48, y, 3.74, 0.95, [P([R(t, True, INK, 11)], align=PP_ALIGN.CENTER, space_after=0)], valign=MSO_ANCHOR.MIDDLE, font_name=HAND)
+    line_shape(s, 4.30, y+0.47, 5.16, 3.27, color=GREEN, lw=1.5)
+for i, t in enumerate(right):
+    y = 2.58 + i*1.20
+    rect(s, 9.03, y, 3.9, 0.95, fill=WHITE, line=GREEN, lw=1.25, radius=True)
+    txt_box(s, 9.11, y, 3.74, 0.95, [P([R(t, True, INK, 11)], align=PP_ALIGN.CENTER, space_after=0)], valign=MSO_ANCHOR.MIDDLE, font_name=HAND)
+    line_shape(s, 8.16, 3.27, 9.03, y+0.47, color=GREEN, lw=1.5)
+# --- SUELO ---
+line_shape(s, 0.4, 6.05, 12.93, 6.05, color=BROWN, lw=2)
+txt_box(s, 0.4, 6.08, 1.2, 0.25, [P([R("SUELO", True, BROWN, 8)], space_after=0)], font_name=HAND)
+# --- RAÍCES (abajo, causas) ---
+txt_box(s, 0.4, 6.32, 2.2, 0.28, [P([R("RAÍCES - CAUSAS", True, BROWN, 9)], space_after=0)], font_name=HAND)
+roots = ["Ganadería\nextensiva", "Agricultura\ntemporal", "Tala ilegal", "Asentamientos", "Sin ordenamiento"]
 for i, t in enumerate(roots):
-    x = 0.55 + i*2.45
-    rect(s, x, 5.58, 2.35, 0.78, fill=BROWN_L, line=BROWN, lw=1, radius=True)
-    txt_box(s, x+0.1, 5.65, 2.15, 0.65, [P([R(t, True, BROWN, 8.5)], align=PP_ALIGN.CENTER, space_after=0, line_spacing=1.05)])
-    # root connector up
-    line_shape(s, x+1.17, 5.05, x+1.17, 5.58, color=BROWN, lw=1.25)
-notes(s, "DIAGRAMA DE ÁRBOL completo y editable. Tronco central: deforestación en Papantla (solo 9% de bosque). Raíces (abajo): 5 causas. Ramas (lados): 6 consecuencias. Copa (arriba): 3 soluciones. Para copiar a mano: dibuja el tronco en el centro, 3 ramas a cada lado, 5 raíces abajo y la copa arriba con las soluciones.")
+    x = 0.4 + i*2.55
+    rect(s, x, 6.62, 2.35, 0.72, fill=BROWN_L, line=BROWN, lw=1.25, radius=True)
+    txt_box(s, x+0.06, 6.62, 2.23, 0.72, [P([R(t, True, BROWN, 10)], align=PP_ALIGN.CENTER, space_after=0, line_spacing=1.05)], valign=MSO_ANCHOR.MIDDLE, font_name=HAND)
+    line_shape(s, x+1.17, 6.05, x+1.17, 6.62, color=BROWN, lw=1.25)
+notes(s, "Diagrama de árbol en una sola diapositiva entera. Tronco: deforestación en Papantla (solo queda 9% de bosque). Raíces: 5 causas. Ramas: 6 consecuencias con palabras cortas. Copa: 3 soluciones. La explicación de cada rama está en la siguiente diapositiva.")
 
 # ============================================================ 12 EXPLICACIÓN DIAGRAMA
 s = add_slide(); header(s, 12, "TAREA 3  •  EXPLICACIÓN DEL DIAGRAMA", "Cómo se lee el diagrama, rama por rama", "Cada rama es una consecuencia directa de perder la selva en Papantla. Las raíces explican por qué ocurre.")
