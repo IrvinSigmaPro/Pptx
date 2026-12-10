@@ -110,17 +110,9 @@ sCell = ParagraphStyle("Cell", parent=sBody, fontSize=8.5, leading=11, alignment
 sCellB = ParagraphStyle("CellB", parent=sCell, fontName=FNB, textColor=C_INK)
 sCellW = ParagraphStyle("CellW", parent=sCell, fontName=FNB, textColor=white)
 
-def header_footer(canvas, doc):
-    canvas.saveState()
-    canvas.setFillColor(C_GREEN); canvas.rect(0, A4[1]-12*mm, A4[0], 12*mm, stroke=0, fill=1)
-    canvas.setFillColor(white); canvas.setFont(FNB, 8)
-    canvas.drawString(15*mm, A4[1]-8*mm, "TAREA 2 Y 3  •  HUELLA HÍDRICA Y DE CARBONO  •  DEFORESTACIÓN EN PAPANTLA")
-    canvas.setFillColor(C_MUTED); canvas.setFont(FN, 7.5)
-    canvas.drawString(15*mm, 12*mm, "Huella hídrica y de carbono  •  Deforestación en Papantla, Veracruz")
-    canvas.drawRightString(A4[0]-15*mm, 12*mm, f"Página {doc.page}")
-    canvas.restoreState()
+# Sin encabezado ni pie de pagina (hoja limpia para imprimir)
 
-doc = SimpleDocTemplate(OUT_PDF, pagesize=A4, leftMargin=15*mm, rightMargin=15*mm, topMargin=18*mm, bottomMargin=16*mm,
+doc = SimpleDocTemplate(OUT_PDF, pagesize=A4, leftMargin=15*mm, rightMargin=15*mm, topMargin=14*mm, bottomMargin=12*mm,
                         title="Tarea 2 y 3 — Huella hídrica y de carbono + Deforestación en Papantla", author="Tarea escolar — Papantla, Veracruz")
 story = []
 def P(text, style=sBody): story.append(Paragraph(text, style))
@@ -212,18 +204,18 @@ P("4 &nbsp; Papantla: contexto y causas de la deforestación", sH1)
 P("Papantla está en la costa norte de Veracruz, en la región <b>Totonacapan</b> (zona arqueológica El Tajín, vainilla). Su vegetación original era <b>selva mediana subperennifolia</b>, con selvas inundables, popales y tulares en la costa, y ríos de las cuencas de Tecolutla y Cazones. Hoy el territorio está transformado: de <b>1 458.5 km²</b>, <b>846.9 km² (58 %) son agricultura</b>, <b>463.4 km² (32 %) pastizales</b> y solo <b>130.5 km² (9 %) vegetación secundaria/bosque</b> (INEGI). Global Forest Watch reporta <b>13 000 ha de bosque natural en 2020 (9.0 %)</b> y una pérdida de <b>200 ha ≈ 95 kt de CO₂</b>. La producción que presiona el bosque incluye maíz (26 460 ha), plátano (1 830 ha) y ganadería bovina (4 698 t de carne), con 100 % de agricultura de temporal (SIAP 2013).", sBody)
 P("En Veracruz, la CONAFOR / Sistema Nacional de Monitoreo Forestal registró <b>239 768 ha deforestadas entre 2001 y 2018 (13 320 ha/año)</b>: 192 240 ha pasaron a praderas, 44 563 ha a agricultura y 2 965 ha a asentamientos; el 78 % del impacto fue en selvas cálido-húmedas, el ecosistema de Papantla. Las <b>causas (raíces del diagrama)</b> son: <b>1)</b> ganadería extensiva (la principal; 50.6 % de Veracruz es ganadería), <b>2)</b> agricultura temporal con roza-tumba-quema, <b>3)</b> tala clandestina y leña, <b>4)</b> asentamientos y caminos, y <b>5)</b> falta de ordenamiento territorial y de alternativas económicas. El resultado es un paisaje fragmentado: monocultivos, potreros, acahuales y pequeños parches de selva solo en las cimas de los cerros.", sBody)
 
-P("5 &nbsp; Diagrama de árbol: deterioro ambiental local por deforestación en Papantla", sH1)
-P("El diagrama se lee como un árbol: <b>raíces = causas</b> (abajo), <b>tronco = deforestación</b> (centro), <b>ramas = consecuencias</b> (lados) y <b>copa = soluciones</b> (arriba). También está en la diapositiva 11 de la presentación, hecho con formas editables de PowerPoint para copiarlo a mano.", sBody)
-story.append(RLImage(TREE_PNG, width=180*mm, height=116*mm))
+story.append(PageBreak())
+P("Diagrama de árbol", ParagraphStyle("TreeTitle", parent=sTitle, alignment=TA_CENTER, fontSize=24, leading=28))
+P("Deterioro ambiental en Papantla por la deforestación", ParagraphStyle("TreeSub", parent=sBody, alignment=TA_CENTER, fontSize=12, leading=15, textColor=C_MUTED))
+P("Raíces = causas &nbsp;•&nbsp; Tronco = deforestación &nbsp;•&nbsp; Ramas = consecuencias &nbsp;•&nbsp; Copa = soluciones", ParagraphStyle("TreeLeg", parent=sSmall, alignment=TA_CENTER))
 SP(4)
-P("Explicación rama por rama", sH2)
-B("<b>Pérdida de biodiversidad:</b> la selva guarda especies que no viven en potreros; se pierden polinizadores de la vainilla y la pesca costera.")
-B("<b>Erosión y suelo degradado:</b> sin raíces que sujeten la tierra, la lluvia se lleva el suelo fértil y los cultivos rinden menos.")
-B("<b>Agua alterada:</b> el bosque capta lluvia y regula los ríos; sin él hay sequías, inundaciones y agua escasa.")
-B("<b>Más CO₂ y calor local:</b> al talar y quemar se libera el carbono guardado y se pierde la sombra que refresca.")
-B("<b>Impacto social y cultural:</b> las comunidades totonacas, El Tajín y la salud dependen del bosque y del agua.")
-B("<b>Impacto económico:</b> agricultura y pesca vulnerables; los desastres cuestan más que conservar.")
-P("<b>Soluciones (copa):</b> reforestación con especies nativas, agroforestería y vainilla bajo sombra, sistemas silvopastoriles, protección de ríos y manantiales, ordenamiento y vigilancia, educación ambiental y pago por servicios ambientales de la CONAFOR para que el bosque valga más en pie que tumbado.", sBody)
+story.append(RLImage(TREE_PNG, width=180*mm, height=112*mm))
+SP(6)
+P("Más información del diagrama", sH2)
+P("<b>Raíces (causas).</b> La ganadería extensiva es la causa principal en Veracruz: ocupa 50.6 % del estado y en Papantla los pastizales ya son 463.4 km². La agricultura temporal de maíz (26 460 ha) y plátano (1 830 ha) usa roza-tumba-quema y, cuando el suelo se agota, se abre nueva selva. La tala ilegal y la leña fragmentan el bosque en parches pequeños. Los asentamientos y caminos abren el bosque y traen más presión. Sin ordenamiento territorial ni alternativas económicas, el bosque se ve como terreno libre para convertir.", sBody)
+P("<b>Tronco (deforestación).</b> La vegetación original de Papantla era selva mediana subperennifolia, con selvas inundables y tulares en la costa. Hoy solo queda 9 % de cobertura forestal (130.5 km² de 1 458.5 km²; Global Forest Watch: 13 000 ha de bosque natural en 2020). La pérdida reportada es de 200 ha, equivalente a 95 kt de CO₂. En todo Veracruz se deforestaron 239 768 ha entre 2001 y 2018 (13 320 ha/año), y el 78 % fue en selvas cálido-húmedas como la de Papantla.", sBody)
+P("<b>Ramas (consecuencias).</b> Al perder la selva se pierde biodiversidad: desaparecen especies que no viven en potreros y se afectan los polinizadores de la vainilla, cultivo emblemático totonaco, así como la pesca costera que depende de manglares y selvas inundables. Sin raíces que sujeten la tierra hay erosión y el suelo fértil se va con la lluvia. El bosque captaba lluvia y regulaba los ríos Tecolutla y Cazones; sin él hay menos agua en secas e inundaciones en lluvias. Al talar y quemar se libera el CO₂ guardado y sube el calor local. Las comunidades totonacas, la zona de El Tajín y la salud se ven afectadas por el calor, el humo y la falta de agua. La agricultura de temporal y la pesca se vuelven vulnerables y los desastres salen más caros que conservar.", sBody)
+P("<b>Copa (soluciones).</b> Reforestar con especies nativas de selva mediana en laderas, riberas y corredores que conecten los parches que quedan. Cultivar vainilla bajo sombra y hacer agroforestería: el árbol da sombra al cultivo y el cultivo paga por cuidar el bosque. Los sistemas silvopastoriles ponen árboles dentro de los potreros para sombra, forraje y suelo vivo sin tumbar toda la selva. A esto se suman proteger ríos y manantiales, ordenar el territorio, vigilar la tala ilegal, educar en la escuela y el ejido, y el pago por servicios ambientales de la CONAFOR, que paga a las comunidades por conservar bosque, agua y carbono.", sBody)
 
 P("6 &nbsp; Conclusiones y fuentes", sH1)
 B("La huella hídrica se calcula sumando verde + azul + gris; la de carbono, multiplicando dato de actividad por factor de emisión oficial. En ambos casos, la dieta y el consumo son lo que más pesa.")
@@ -231,5 +223,5 @@ B("Los ejercicios dan 2 680 L/día de agua y 3.59 t CO₂e/año de carbono, repr
 B("En Papantla solo queda 9 % de bosque. El diagrama muestra que las raíces (ganadería, agricultura temporal, tala, asentamientos y falta de ordenamiento) causan la deforestación, que a su vez produce seis consecuencias; la copa ofrece las soluciones.")
 P("Fuentes: Water Footprint Network (waterfootprint.org) e ISO 14046; GHG Protocol e ISO 14064/14067; SEMARNAT/INECC México (factor eléctrico SEN 2024, gasolina, RENE, INEGYCEI); CONAFOR / Sistema Nacional de Monitoreo Forestal (Veracruz 2001–2018); Global Forest Watch, tablero Papantla; INEGI, SIAP y Universidad Veracruzana (uso de suelo y producción de Papantla).", sSmall)
 
-doc.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
+doc.build(story)
 print("PDF:", OUT_PDF, os.path.getsize(OUT_PDF))
