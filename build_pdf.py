@@ -127,6 +127,8 @@ PHOTO_RESTORE = os.path.join(ROOT, "_assets", "foto_restauracion_veracruz.jpg")
 PHOTO_LOSSMAP = os.path.join(ROOT, "_assets", "mapa_perdida_bosque_veracruz.jpg")
 PHOTO_PASTURE = os.path.join(ROOT, "_assets", "foto_pastizal_veracruz.jpg")
 PHOTO_CROPS = os.path.join(ROOT, "_assets", "foto_agricultura_veracruz.jpg")
+PHOTO_TALA = os.path.join(ROOT, "_assets", "foto_tala_veracruz.jpg")
+PHOTO_ROAD = os.path.join(ROOT, "_assets", "foto_camino_bosque_veracruz.jpg")
 
 def photo(path, x, y, w, h, outline=GREEN):
     from PIL import ImageOps, ImageDraw as ID
@@ -156,7 +158,7 @@ centered(1200,484,"EN PAPANTLA",39,(255,255,255))
 centered(1200,533,"Solo queda cerca del 9% de bosque",24,(255,232,206),False)
 centered(1200,565,"≈ 13 000 ha de bosque natural (2020)",21,(255,232,206),False)
 centered(1200,598,"58% agricultura  •  32% pastizales",22,(255,232,206),False)
-centered(1200,628,"(INEGI / Global Forest Watch)",17,(255,232,206),False)
+centered(1200,628,"Veracruz: 239 768 ha deforestadas (2001–2018)",18,(255,232,206),False)
 d.line([1200,335,1200,425],fill=BROWN,width=9)
 d.line([1200,655,1200,1055],fill=BROWN,width=9)
 # Consequences: six branches, each one has an illustration and an in-diagram explanation.
@@ -186,22 +188,14 @@ for i,(ic,title,detail,pic) in enumerate(right):
 d.line([55,1055,2345,1055],fill=BROWN,width=7)
 centered(155,1060,"SUELO",25,BROWN)
 centered(950,1090,"RAÍCES: CAUSAS",29,BROWN)
-roots=[("cow","Ganadería extensiva","Los potreros reemplazan la selva.",PHOTO_PASTURE),("field","Agricultura temporal","Maíz y otros cultivos avanzan.",PHOTO_CROPS),("saw","Tala y leña","Corta árboles y fragmenta el bosque.",None),("house","Caminos y casas","Abren nuevas áreas de vegetación.",None),("plan","Sin ordenamiento","Faltan reglas y opciones sostenibles.",None)]
-for i,(ic,title,detail,pic) in enumerate(roots):
-    x=45+i*465; box(x,1140,445,270,BROWN_L,BROWN)
-    if pic:
-        centered(x+222,1165,title,23,BROWN)
-        wrapped(x+22,1202,detail,400,20,INK2,False,4,2)
-        photo(pic,x+25,1260,395,130,outline=BROWN)
-    else:
-        icon(ic,x+78,1240,78)
-        centered(x+280,1170,title,24,BROWN)
-        # Short lines are deliberately wrapped within every cause card.
-        wrapped(x+145,1230,detail,270,21,INK2,False,5,3)
+roots=[("Ganadería extensiva","Abrir potreros sustituye árboles; sin sombra el suelo se reseca.",PHOTO_PASTURE),("Agricultura temporal","Maíz y otros cultivos avanzan; el suelo queda expuesto.",PHOTO_CROPS),("Tala y leña","Cortar madera fragmenta hábitats y reduce la cobertura.",PHOTO_TALA),("Caminos y casas","Abren nuevos lotes y facilitan desmontes a los lados.",PHOTO_ROAD),("Sin ordenamiento","Sin acuerdos ni alternativas, no se conserva ni restaura.",PHOTO_FOREST)]
+for i,(title,detail,pic) in enumerate(roots):
+    x=45+i*465; box(x,1140,445,420,BROWN_L,BROWN)
+    centered(x+222,1165,title,23,BROWN)
+    wrapped(x+22,1205,detail,400,20,INK2,False,4,3)
+    photo(pic,x+25,1285,395,255,outline=BROWN)
     d.line([x+222,1055,x+222,1140],fill=BROWN,width=4)
-# A brief local indicator and a practical action are still within the diagram canvas.
-centered(W//2,1450,"En Veracruz (2001–2018): 239 768 ha deforestadas; la mayoría pasó a praderas y agricultura.",21,MUTED,False)
-centered(W//2,1510,"Imágenes: Diario Plaza Mayor • Mongabay • SAGE Journals • Mexico News Daily • La Crónica de Hoy • ENDESU.",17,MUTED,False)
+# Sin leyenda ni créditos debajo del árbol; los créditos de imágenes se listan al final del PDF.
 img.save(TREE_PNG)
 print("Árbol:", TREE_PNG, img.size)
 
@@ -243,9 +237,6 @@ def B(text): story.append(Paragraph(text, sBullet, bulletText="•"))
 def SP(h=4): story.append(Spacer(1, h))
 
 P("Huella hídrica y huella de carbono", sTitle)
-P("Cómo se calculan en una plataforma digital + diagrama de árbol del deterioro ambiental local por deforestación en Papantla, Veracruz", ParagraphStyle("sub", parent=sBody, fontSize=12, leading=16, textColor=C_MUTED))
-story.append(HRFlowable(width="100%", thickness=1.2, color=C_GREEN, spaceAfter=6, spaceBefore=4))
-P("<b>Tarea 2.-</b> Investiga y ejercita en una plataforma digital cómo se calcula la huella hídrica y de carbono. &nbsp; <b>Tarea 3.-</b> Desarrolla un diagrama de árbol relacionado con el deterioro ambiental a nivel local, considerando la deforestación en Papantla.", sBody)
 SP(4)
 # Resumen box as table
 t = Table([[Paragraph("<b>Resultados de los ejercicios</b>", sCellW),
@@ -323,21 +314,17 @@ tt.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), C_GREEN_D), ("TEXTCOLOR", 
                         ("TOPPADDING", (0,0), (-1,-1), 4), ("BOTTOMPADDING", (0,0), (-1,-1), 4)]))
 story.append(tt)
 
-P("4 &nbsp; Papantla: contexto y causas de la deforestación", sH1)
-P("Papantla está en la costa norte de Veracruz, en la región <b>Totonacapan</b> (zona arqueológica El Tajín, vainilla). Su vegetación original era <b>selva mediana subperennifolia</b>, con selvas inundables, popales y tulares en la costa, y ríos de las cuencas de Tecolutla y Cazones. Hoy el territorio está transformado: de <b>1 458.5 km²</b>, <b>846.9 km² (58 %) son agricultura</b>, <b>463.4 km² (32 %) pastizales</b> y solo <b>130.5 km² (9 %) vegetación secundaria/bosque</b> (INEGI). Global Forest Watch reporta <b>13 000 ha de bosque natural en 2020 (9.0 %)</b> y una pérdida de <b>200 ha ≈ 95 kt de CO₂</b>. La producción que presiona el bosque incluye maíz (26 460 ha), plátano (1 830 ha) y ganadería bovina (4 698 t de carne), con 100 % de agricultura de temporal (SIAP 2013).", sBody)
-P("En Veracruz, la CONAFOR / Sistema Nacional de Monitoreo Forestal registró <b>239 768 ha deforestadas entre 2001 y 2018 (13 320 ha/año)</b>: 192 240 ha pasaron a praderas, 44 563 ha a agricultura y 2 965 ha a asentamientos; el 78 % del impacto fue en selvas cálido-húmedas, el ecosistema de Papantla. Las <b>causas (raíces del diagrama)</b> son: <b>1)</b> ganadería extensiva (la principal; 50.6 % de Veracruz es ganadería), <b>2)</b> agricultura temporal con roza-tumba-quema, <b>3)</b> tala clandestina y leña, <b>4)</b> asentamientos y caminos, y <b>5)</b> falta de ordenamiento territorial y de alternativas económicas. El resultado es un paisaje fragmentado: monocultivos, potreros, acahuales y pequeños parches de selva solo en las cimas de los cerros.", sBody)
-
 story.append(NextPageTemplate("landscape"))
 story.append(PageBreak())
 story.append(RLImage(TREE_PNG, width=277*mm, height=(277*1600/2400)*mm))
 story.append(NextPageTemplate("portrait"))
 story.append(PageBreak())
 
-P("6 &nbsp; Conclusiones y fuentes", sH1)
+P("4 &nbsp; Conclusiones y fuentes", sH1)
 B("La huella hídrica se calcula sumando verde + azul + gris; la de carbono, multiplicando dato de actividad por factor de emisión oficial. En ambos casos, la dieta y el consumo son lo que más pesa.")
 B("Los ejercicios dan 2 680 L/día de agua y 3.59 t CO₂e/año de carbono, reproducibles en las plataformas citadas con datos propios (dieta, recibo CFE, litros de gasolina).")
 B("En Papantla solo queda 9 % de bosque. El diagrama muestra que las raíces (ganadería, agricultura temporal, tala, asentamientos y falta de ordenamiento) causan la deforestación, que a su vez produce seis consecuencias; la copa ofrece las soluciones.")
-P("Fuentes: Water Footprint Network (waterfootprint.org) e ISO 14046; GHG Protocol e ISO 14064/14067; SEMARNAT/INECC México (factor eléctrico SEN 2024, gasolina, RENE, INEGYCEI); CONAFOR / Sistema Nacional de Monitoreo Forestal (Veracruz 2001–2018); Global Forest Watch, tablero Papantla; INEGI, SIAP y Universidad Veracruzana (uso de suelo y producción de Papantla).", sSmall)
+P("Fuentes: Water Footprint Network (waterfootprint.org) e ISO 14046; GHG Protocol e ISO 14064/14067; SEMARNAT/INECC México (factor eléctrico SEN 2024, gasolina, RENE, INEGYCEI); CONAFOR / Sistema Nacional de Monitoreo Forestal (Veracruz 2001–2018); Global Forest Watch, tablero Papantla; INEGI, SIAP y Universidad Veracruzana (uso de suelo y producción de Papantla). Imágenes: Diario Plaza Mayor, Mongabay, SAGE Journals, Mexico News Daily, La Crónica de Hoy y ENDESU.", sSmall)
 
 doc.build(story)
 print("PDF:", OUT_PDF, os.path.getsize(OUT_PDF))
