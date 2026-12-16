@@ -13,7 +13,7 @@ ASSETS=Path(__file__).resolve().parent
 BLUE_FILE=ASSETS/'template_blue_source.png'  # blue, six-branch template from reference image 2
 RED_FILE=ASSETS/'template_red_source.png'    # red, six-branch template from reference image 2
 WATER_FILE=ASSETS/'water_background.png'    # pale local-stream artwork used only on page 2
-ENV_FILE=ASSETS/'environment_background.png' # pale forest/industry artwork for page 1
+ENV_FILE=ASSETS/'environment_photo.jpg' # realistic deforestation photo from Unsplash: https://unsplash.com/photos/deforestation-is-visible-on-a-forested-hillside-gZXH0lzD34U
 OUT=ROOT/'Ishikawa_Deterioro_Ambiental.pdf'
 if not BLUE_FILE.exists() or not RED_FILE.exists() or not WATER_FILE.exists() or not ENV_FILE.exists():
     raise FileNotFoundError('Need both source templates and both themed backgrounds in build/')
