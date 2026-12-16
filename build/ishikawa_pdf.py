@@ -120,23 +120,25 @@ def draw_blue_diagram(c):
         for phrase in lines: rows.extend(wrap(phrase,'DejaVu',size,width))
         if len(rows)>max_lines: raise ValueError(f'Text does not fit fish branch: {rows}')
         for j,line in enumerate(rows): fitted(c,line,x,py(y+j*line_gap),width,size,COL['ink'],False,'center')
+    panel_fill=HexColor('#EAF8FC'); panel_edge=HexColor('#77C8E5')
+    boxw=SCALE*70; textw=SCALE*58
+    # Blue cards are the branch fields: copy is centered inside them and bones stay in the gutters.
     for x,title,causes,effects in top:
-        center=px(x); width=SCALE*63
-        # Capsule labels are centered; copy is constrained to the clear lanes between bones.
-        c.setFillColor(HexColor('#8BD6F0')); c.roundRect(center-width/2,py(77)-5,width,15,7,fill=1,stroke=0)
-        fitted(c,title,center,py(74),width-6,6.3,COL['ink'],True,'center')
-        fitted(c,'CAUSA',center,py(94),width,6.4,COL['blue'],True,'center')
-        centered_lines(causes,center,102,width-10,6.0,4,7)
-        fitted(c,'EFECTO',center,py(132),width,6.4,COL['green'],True,'center')
-        centered_lines(effects,center,140,width-10,6.0,4,7)
+        center=px(x); left=center-boxw/2; bottom=py(168); height=SCALE*85
+        c.setFillColor(panel_fill); c.setStrokeColor(panel_edge); c.setLineWidth(.8)
+        c.roundRect(left,bottom,boxw,height,6,fill=1,stroke=1)
+        fitted(c,title,center,py(94),textw,6.5,COL['ink'],True,'center')
+        fitted(c,'CAUSA',center,py(105),textw,6.1,COL['blue'],True,'center')
+        centered_lines(causes,center,113,textw,5.8,4,6)
+        fitted(c,'EFECTO',center,py(137),textw,6.1,COL['green'],True,'center')
+        centered_lines(effects,center,145,textw,5.8,4,6)
     for i,(x,title,body) in enumerate(solutions,1):
-        center=px(x); width=SCALE*63
-        fitted(c,f'SOLUCIÓN {i}',center,py(190),width,6.3,COL['green'],True,'center')
-        centered_lines([body],center,200,width-10,6.0,7,8)
-        c.setFillColor(HexColor('#8BD6F0')); c.roundRect(center-width/2,py(281)-5,width,15,7,fill=1,stroke=0)
-        fitted(c,title,center,py(278),width-6,6.2,COL['ink'],True,'center')
-        c.setFillColor(HexColor('#8BD6F0')); c.roundRect(center-width/2,py(281)-5,width,15,7,fill=1,stroke=0)
-        fitted(c,title,center,py(278),width-7,6.5,COL['ink'],True,'center')
+        center=px(x); left=center-boxw/2; bottom=py(274); height=SCALE*97
+        c.setFillColor(panel_fill); c.setStrokeColor(panel_edge); c.setLineWidth(.8)
+        c.roundRect(left,bottom,boxw,height,6,fill=1,stroke=1)
+        fitted(c,f'SOLUCIÓN {i}',center,py(190),textw,6.4,COL['green'],True,'center')
+        fitted(c,title,center,py(202),textw,6.2,COL['ink'],True,'center')
+        centered_lines([body],center,213,textw,5.8,7,7)
     p=c.beginPath(); p.moveTo(px(345),py(143)); p.lineTo(px(391),py(143)); p.lineTo(px(417),py(170)); p.lineTo(px(391),py(197)); p.lineTo(px(345),py(197)); p.lineTo(px(357),py(170)); p.close()
     c.setFillColor(COL['navy']); c.drawPath(p,fill=1,stroke=0)
     fitted(c,'PROBLEMA',px(380),py(164),SCALE*49,5.3,COL['cyan'],True,'center')
