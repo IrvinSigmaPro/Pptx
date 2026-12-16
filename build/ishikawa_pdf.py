@@ -104,7 +104,7 @@ def wrap(text,face,size,maxw):
 
 def draw_blue_diagram(c):
     c.drawImage(ImageReader(BLUE_BG),IMAGE_X,IMAGE_Y,width=IMAGE_W,height=IMAGE_H,mask='auto')
-    fitted(c,'DETERIORO AMBIENTAL POR ACTIVIDADES HUMANAS',px(214),py(44),SCALE*315,14.0,COL['red'],True,'center')
+    fitted(c,'DETERIORO AMBIENTAL POR ACTIVIDADES HUMANAS',px(214),py(44),SCALE*315,14.0,COL['blue'],True,'center')
     c.setStrokeColor(HexColor('#697FAD')); c.setLineWidth(3.0); c.line(px(67),py(170),px(349),py(170))
     c.setFillColor(HexColor('#566AA2'))
     p=c.beginPath(); p.moveTo(px(40),py(145)); p.lineTo(px(69),py(170)); p.lineTo(px(40),py(195)); p.close(); c.drawPath(p,fill=1,stroke=0)
