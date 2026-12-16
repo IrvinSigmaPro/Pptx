@@ -27,22 +27,18 @@ pdfmetrics.registerFont(TTFont('DejaVu',FONT)); pdfmetrics.registerFont(TTFont('
 # placing the user's text. This avoids leaving English labels visible underneath.
 def clean_blue():
     src=Image.open(BLUE_FILE).convert('RGB').resize((W*UPSCALE,H*UPSCALE),Image.Resampling.LANCZOS)
-    d=ImageDraw.Draw(src)
-    q=lambda v: round(v*UPSCALE)
-    # Fully remove the template's English cause/effect copy, preserving the spine and fish shapes.
-    d.rectangle((q(64),q(100),q(339),q(165)),fill=BG)
-    d.rectangle((q(64),q(188),q(340),q(249)),fill=BG)
-    # Clear English capsule labels without touching their icon badges.
-    for x1,y1,x2,y2 in [(91,72,143,91),(171,72,241,91),(267,72,338,91),
-                        (90,251,145,272),(171,251,241,272),(267,251,338,272)]:
-        d.rounded_rectangle((q(x1),q(y1),q(x2),q(y2)),radius=q(7),fill=(137,213,241))
-    # Repaint the original ribbon so its English title is removed, keeping its blue style.
+    d=ImageDraw.Draw(src); q=lambda v: round(v*UPSCALE)
+    # Empty the full diagram field so no source labels or artwork can show beneath the rewrite.
+    d.rectangle((q(38),q(58),q(427),q(286)),fill=BG)
+    # Remove the old left fish-tail silhouette as part of the rewrite.
+    d.rectangle((q(13),q(121),q(61),q(221)),fill=BG)
+    # Keep the template's blue title ribbon, replacing its English label.
     left=(49,66,88); right=(57,76,143)
     for xx in range(q(35),q(429)):
         t=(xx-q(35))/max(1,q(429)-q(35)); col=tuple(round(left[i]*(1-t)+right[i]*t) for i in range(3))
         d.line((xx,q(30),xx,q(53)),fill=col,width=1)
     d.line((q(191),q(47),q(428),q(47)),fill=(232,174,67),width=max(1,q(.45)))
-    # Remove the crown watermark and its gray badge from the source image.
+    # Remove the crown watermark and badge entirely.
     d.rounded_rectangle((q(383),q(268),q(425),q(296)),radius=q(10),fill=BG)
     return src
 
@@ -57,16 +53,15 @@ RED_PANEL_POLYS=[
 ]
 def clean_red():
     src=Image.open(RED_FILE).convert('RGB').resize((W*UPSCALE,H*UPSCALE),Image.Resampling.LANCZOS)
-    d=ImageDraw.Draw(src); q=lambda v: round(v*UPSCALE)
-    # Erase the original title and customer-satisfaction subtitle.
-    d.rectangle((q(44),q(25),q(364),q(78)),fill=(255,255,255))
-    # Replace original People/Process/Technology and Materials/Environment/Management copy
-    # inside each red branch with clean, template-colored panels.
-    for poly,color in zip(RED_PANEL_POLYS,RED_PANEL_COLORS):
-        d.polygon([(q(x),q(y)) for x,y in poly],fill=color)
-    # Remove the original consulting footer and bull mark; retain the template frame.
-    d.rectangle((q(113),q(264),q(280),q(287)),fill=(255,255,255))
-    d.rectangle((q(338),q(257),q(426),q(301)),fill=(255,255,255))
+    d=ImageDraw.Draw(src)
+    # Clear all old branches, labels, badge circles and the previous black problem head.
+    d.rectangle((40*UPSCALE,86*UPSCALE,389*UPSCALE,250*UPSCALE),fill=(255,255,255))
+    # Remove the original left tail from the old drawing before rebuilding it.
+    d.rectangle((0,135*UPSCALE,70*UPSCALE,205*UPSCALE),fill=(255,255,255))
+    # Clear the old heading/subtitle, footer copy and logo without disturbing the frame.
+    d.rectangle((44*UPSCALE,25*UPSCALE,364*UPSCALE,78*UPSCALE),fill=(255,255,255))
+    d.rectangle((113*UPSCALE,264*UPSCALE,280*UPSCALE,287*UPSCALE),fill=(255,255,255))
+    d.rectangle((338*UPSCALE,257*UPSCALE,426*UPSCALE,301*UPSCALE),fill=(255,255,255))
     return src
 
 BLUE_BG=clean_blue(); RED_BG=clean_red()
@@ -128,73 +123,104 @@ def draw_solutions(c,items,accent):
 
 def draw_blue_diagram(c):
     c.drawImage(ImageReader(BLUE_BG),IMAGE_X,IMAGE_Y,width=IMAGE_W,height=IMAGE_H,mask='auto')
-    fitted(c,'ISHIKAWA  |  DETERIORO AMBIENTAL',px(52),py(42),px(355),11.7,COL['white'],True)
-    chip_centers=[(117,81),(206,81),(302,81),(117,261),(206,261),(302,261)]
-    labels=['ENERGÍA E INDUSTRIA','USO DE SUELO','EXPANSIÓN URB./AGRO','AGUAS RESIDUALES','PLÁSTICOS','SOBREEXPLOTACIÓN']
-    for (x,y),label in zip(chip_centers,labels): fitted(c,label,px(x),py(y),px(63),7.2,COL['ink'],True,'center')
-    # Preserve the selected template's gold bones; clean body boxes ensure no English text remains.
-    bones=[((56,98),(96,170)),((151,98),(190,170)),((250,98),(286,170)),
-           ((58,258),(80,190)),((151,258),(190,190)),((250,258),(286,190))]
-    c.setStrokeColor(COL['gold']); c.setLineWidth(1.6)
-    for (x1,y1),(x2,y2) in bones:
-        c.line(px(x1),py(y1),px(x2),py(y2)); c.setFillColor(COL['gold']); c.circle(px(x1),py(y1),2.3,fill=1,stroke=0)
-    # Short, clean Cause -> Effect copy in each of the six original branch spaces.
-    branches=[
-      (98,104,145,['Quema de combustibles','fósiles'],['Aire contaminado;','gases invernadero']),
-      (193,104,245,['Deforestación y tala'],['Hábitats perdidos;','erosión del suelo']),
-      (289,104,338,['Expansión urbana','y agrícola'],['Fragmentación;','suelo degradado']),
-      (82,191,154,['Aguas negras sin','tratamiento'],['Ríos contaminados;','riesgo a la salud']),
-      (194,191,247,['Exceso de plásticos'],['Agua y fauna','afectadas']),
-      (289,191,340,['Sobreconsumo de agua,','pesca y madera'],['Recursos','agotados']),
+    fitted(c,'ISHIKAWA  |  DETERIORO AMBIENTAL',px(52),py(42),SCALE*355,11.7,COL['white'],True)
+    # Rebuild the complete blue fishbone on the cleared template field; no old text remains underneath.
+    c.setStrokeColor(HexColor('#697FAD')); c.setLineWidth(3.0); c.line(px(67),py(170),px(349),py(170))
+    c.setFillColor(HexColor('#566AA2'))
+    p=c.beginPath(); p.moveTo(px(40),py(145)); p.lineTo(px(69),py(170)); p.lineTo(px(40),py(195)); p.close(); c.drawPath(p,fill=1,stroke=0)
+    # Six clean, gold bones, positioned beside—not through—the copy.
+    upper=[(91,101,117),(176,101,202),(261,101,287)]
+    lower=[(91,245,117),(176,245,202),(261,245,287)]
+    c.setStrokeColor(COL['gold']); c.setLineWidth(1.5)
+    for x,y,join in upper: c.line(px(x),py(y),px(join),py(170)); c.setFillColor(COL['gold']); c.circle(px(x),py(y),2.4,fill=1,stroke=0)
+    for x,y,join in lower: c.line(px(x),py(y),px(join),py(170)); c.setFillColor(COL['gold']); c.circle(px(x),py(y),2.4,fill=1,stroke=0)
+    top=[
+      (122,'ENERGÍA E INDUSTRIA',['Quema de combustibles fósiles'],['Aire contaminado; gases de efecto invernadero']),
+      (207,'USO DE SUELO',['Deforestación y expansión urbana/agropecuaria'],['Pérdida de hábitats y erosión del suelo']),
+      (299,'AGUAS RESIDUALES',['Aguas negras sin tratar y plásticos'],['Agua contaminada y daño a la fauna']),
     ]
-    for x,y,right,causes,effects in branches:
-        maxw=px(right-x)
-        fitted(c,'CAUSA',px(x),py(y+7),maxw,6.6,COL['blue'],True)
-        for j,line in enumerate(causes): fitted(c,line,px(x),py(y+17+j*8),maxw,6.5,COL['ink'])
-        fitted(c,'EFECTO',px(x),py(y+37),maxw,6.6,COL['green'],True)
-        for j,line in enumerate(effects): fitted(c,line,px(x),py(y+47+j*8),maxw,6.5,COL['ink'])
-    # Template fish head retains the original arrow silhouette and now holds a clear problem label.
-    p=c.beginPath(); p.moveTo(px(338),py(126)); p.lineTo(px(408),py(126)); p.lineTo(px(428),py(169)); p.lineTo(px(408),py(212)); p.lineTo(px(338),py(212)); p.lineTo(px(350),py(169)); p.close()
+    bottom=[
+      (122,'CONSUMO DE RECURSOS',['Exceso de agua, pesca y extracción de madera'],['Escasez de recursos y pérdida económica']),
+      (207,'EFECTOS EN SALUD',['Emisiones y contaminación ambiental'],['Clima extremo y enfermedades respiratorias']),
+      (299,'BIODIVERSIDAD',['Tala, expansión y residuos'],['Extinción de especies y ecosistemas degradados']),
+    ]
+    def blue_cell(x,title,causes,effects,top_row=True):
+        w=SCALE*78; xpt=px(x)
+        if top_row:
+            c.setFillColor(HexColor('#8BD6F0')); c.roundRect(xpt-w/2,py(91)-5,w,15,7,fill=1,stroke=0)
+            fitted(c,title,xpt,py(88),w-7,6.4,COL['ink'],True,'center')
+            y=111
+        else:
+            c.setFillColor(HexColor('#8BD6F0')); c.roundRect(xpt-w/2,py(252)-5,w,15,7,fill=1,stroke=0)
+            fitted(c,title,xpt,py(249),w-7,6.4,COL['ink'],True,'center')
+            y=187
+        fitted(c,'CAUSA',xpt,py(y),w,6.4,COL['blue'],True,'center')
+        cause_lines=[]
+        for phrase in causes: cause_lines.extend(wrap(phrase,'DejaVu',6.1,w-8))
+        for j,line in enumerate(cause_lines[:2]): fitted(c,line,xpt,py(y+9+j*7),w-8,6.1,COL['ink'],False,'center')
+        ey=y+27
+        fitted(c,'EFECTO',xpt,py(ey),w,6.4,COL['green'],True,'center')
+        effect_lines=[]
+        for phrase in effects: effect_lines.extend(wrap(phrase,'DejaVu',6.1,w-8))
+        for j,line in enumerate(effect_lines[:2]): fitted(c,line,xpt,py(ey+9+j*7),w-8,6.1,COL['ink'],False,'center')
+    for item in top: blue_cell(*item,True)
+    for item in bottom: blue_cell(*item,False)
+    # Fish head is the problem label, fully redrawn on a blank field.
+    p=c.beginPath(); p.moveTo(px(345),py(143)); p.lineTo(px(391),py(143)); p.lineTo(px(417),py(170)); p.lineTo(px(391),py(197)); p.lineTo(px(345),py(197)); p.lineTo(px(357),py(170)); p.close()
     c.setFillColor(COL['navy']); c.drawPath(p,fill=1,stroke=0)
-    fitted(c,'EFECTOS DIRECTOS',px(379),py(135),px(62),5.2,COL['cyan'],True,'center')
-    fitted(c,'DETERIORO',px(379),py(147),px(62),7.8,COL['white'],True,'center')
-    fitted(c,'AMBIENTAL',px(379),py(157),px(62),7.8,COL['white'],True,'center')
+    fitted(c,'PROBLEMA',px(380),py(164),SCALE*49,5.3,COL['cyan'],True,'center')
+    fitted(c,'DETERIORO',px(380),py(174),SCALE*49,6.8,COL['white'],True,'center')
+    fitted(c,'AMBIENTAL',px(380),py(184),SCALE*49,6.8,COL['white'],True,'center')
 
 def draw_red_diagram(c):
     c.drawImage(ImageReader(RED_BG),IMAGE_X,IMAGE_Y,width=IMAGE_W,height=IMAGE_H,mask='auto')
-    # Restore the numbered badges after clearing the original branch wording.
-    badge_xy=[(56,101),(136,101),(220,101),(56,239),(136,239),(220,239)]
-    badge_colors=[COL['orange'],COL['red'],COL['red'],COL['orange'],COL['red'],COL['red']]
-    for i,((bx,by),color) in enumerate(zip(badge_xy,badge_colors),1):
-        c.setFillColor(color); c.circle(px(bx),py(by),SCALE*7.5,fill=1,stroke=0)
-        c.setFillColor(COL['white']); c.setFont('DejaVu-Bold',6.2); c.drawCentredString(px(bx),py(by)+2.1,f'{i:02d}')
-    # Replace the former black English heading with the local-water problem title.
-    fitted(c,'CONTAMINACIÓN Y ESCASEZ DE AGUA',px(214),py(44),px(315),14.0,COL['red'],True,'center')
-    fitted(c,'EN RÍOS Y ARROYOS LOCALES',px(214),py(65),px(250),8.5,COL['ink'],True,'center')
-    # New text in the six red branch panels; original People/Process/Technology copy was removed.
-    branches=[
-      (106,108,64,'AGUAS RESIDUALES',['Drenajes domésticos','y talleres sin tratar'],['Químicos y bacterias','contaminan el agua']),
-      (190,108,68,'BASURA EN CAUCES',['Residuos en calles,','barrancas y riberas'],['Taponamientos e','inundaciones']),
-      (286,108,68,'PLÁSTICOS',['Desechos en ríos','y arroyos'],['Microplásticos; daño','a fauna acuática']),
-      (105,178,60,'TALA RIBEREÑA',['Cortar árboles','junto al arroyo'],['Erosión y azolve;','menos infiltración']),
-      (190,178,68,'AGRICULTURA',['Fertilizantes y','pesticidas en exceso'],['Escurrimiento tóxico','al agua']),
-      (274,178,68,'GANADERÍA',['Sobrepastoreo','en las riberas'],['Pérdida de fertilidad','del suelo']),
+    fitted(c,'CONTAMINACIÓN Y ESCASEZ DE AGUA',px(214),py(44),SCALE*315,14.0,COL['red'],True,'center')
+    fitted(c,'EN RÍOS Y ARROYOS LOCALES',px(214),py(65),SCALE*250,8.5,COL['ink'],True,'center')
+    # Rebuild the complete red fishbone from a cleared template field.
+    c.setStrokeColor(HexColor('#272727')); c.setLineWidth(3.0); c.line(px(62),py(170),px(346),py(170))
+    p=c.beginPath(); p.moveTo(px(42),py(145)); p.lineTo(px(68),py(170)); p.lineTo(px(42),py(195)); p.close()
+    c.setFillColor(HexColor('#080808')); c.drawPath(p,fill=1,stroke=0)
+    # Six angled branches echo the original red template, with rebuilt copy in separate rows.
+    reds=[HexColor('#D74613'),HexColor('#A21510'),HexColor('#68030B')]
+    top=[
+      (111,'AGUAS RESIDUALES',['Drenajes domésticos y talleres','sin tratar'],['Bacterias y químicos contaminan','el agua']),
+      (198,'BASURA EN CAUCES',['Residuos en calles, barrancas','y riberas'],['Taponamientos, inundaciones','y microplásticos']),
+      (285,'PLÁSTICOS',['Desechos en ríos y arroyos'],['Daño y muerte de fauna acuática']),
     ]
-    for i,(cx,title_y,maxw,title,causes,effects) in enumerate(branches):
-        width=px(maxw)
-        fitted(c,title,px(cx),py(title_y),width,7.6,COL['white'],True,'center')
-        base=119 if i<3 else 190
-        fitted(c,'CAUSA',px(cx),py(base),width,5.9,COL['white'],True,'center')
-        fitted(c,causes[0],px(cx),py(base+8),width,6.0,COL['white'],False,'center')
-        fitted(c,causes[1],px(cx),py(base+16),width,6.0,COL['white'],False,'center')
-        fitted(c,'EFECTO',px(cx),py(base+28),width,5.9,COL['white'],True,'center')
-        fitted(c,effects[0],px(cx),py(base+36),width,6.0,COL['white'],False,'center')
-        fitted(c,effects[1],px(cx),py(base+44),width,6.0,COL['white'],False,'center')
-    # Clear the white eye and use the black fish head for the central local-water issue.
-    p=c.beginPath(); p.moveTo(px(323),py(127)); p.lineTo(px(350),py(127)); p.lineTo(px(379),py(153)); p.lineTo(px(379),py(183)); p.lineTo(px(350),py(211)); p.lineTo(px(323),py(211)); p.close()
-    c.setFillColor(HexColor('#050505')); c.drawPath(p,fill=1,stroke=0)
-    fitted(c,'PROBLEMA',px(350),py(151),px(35),5.4,COL['white'],True,'center')
-    fitted(c,'AGUA LOCAL',px(350),py(163),px(35),6.2,COL['white'],True,'center')
+    bottom=[
+      (111,'TALA RIBEREÑA',['Corte de árboles junto','a los cauces'],['Erosión, azolve y menor','infiltración']),
+      (198,'AGRICULTURA',['Fertilizantes y pesticidas','en exceso'],['Escurrimiento tóxico y','pérdida de fertilidad']),
+      (285,'GANADERÍA',['Sobrepastoreo en las riberas'],['Degradación del suelo y','menor recarga de acuíferos']),
+    ]
+    # Draw discreet branch strokes outside the text panels.
+    c.setStrokeColor(HexColor('#C63D22')); c.setLineWidth(1.4)
+    for x in (94,181,268):
+        c.line(px(x),py(102),px(x+24),py(167)); c.line(px(x),py(239),px(x+24),py(173))
+    def red_cell(item,index,top_row=True):
+        x,title,causes,effects=item; center=px(x); width=SCALE*75
+        y1,y2=(93,161) if top_row else (180,247)
+        # Each solid red area is the replacement for the old label region, not text laid over it.
+        color=reds[index%3]
+        p=c.beginPath()
+        if top_row:
+            points=[(x-40,y1),(x+32,y1),(x+40,y2),(x-30,y2)]
+        else:
+            points=[(x-30,y1),(x+40,y1),(x+30,y2),(x-40,y2)]
+        p.moveTo(px(points[0][0]),py(points[0][1]))
+        for xx,yy in points[1:]: p.lineTo(px(xx),py(yy))
+        p.close(); c.setFillColor(color); c.drawPath(p,fill=1,stroke=0)
+        fitted(c,title,center,py(y1+10),width-8,6.4,COL['white'],True,'center')
+        fitted(c,'CAUSA',center,py(y1+23),width-8,5.7,COL['white'],True,'center')
+        for j,line in enumerate(causes): fitted(c,line,center,py(y1+32+j*8),width-8,5.7,COL['white'],False,'center')
+        fitted(c,'EFECTO',center,py(y1+50),width-8,5.7,COL['white'],True,'center')
+        for j,line in enumerate(effects): fitted(c,line,center,py(y1+59+j*7),width-8,5.6,COL['white'],False,'center')
+    for i,item in enumerate(top): red_cell(item,i,True)
+    for i,item in enumerate(bottom): red_cell(item,i,False)
+    # The fish head is explicitly rewritten as the local-water problem.
+    p=c.beginPath(); p.moveTo(px(339),py(143)); p.lineTo(px(386),py(143)); p.lineTo(px(413),py(170)); p.lineTo(px(386),py(197)); p.lineTo(px(339),py(197)); p.lineTo(px(352),py(170)); p.close()
+    c.setFillColor(HexColor('#080808')); c.drawPath(p,fill=1,stroke=0)
+    fitted(c,'PROBLEMA',px(379),py(165),SCALE*50,5.3,COL['white'],True,'center')
+    fitted(c,'AGUA LOCAL',px(379),py(176),SCALE*50,6.5,COL['white'],True,'center')
 
 GLOBAL_IMPACTS=[
  ('CLIMA','Calentamiento global y clima extremo.'),
