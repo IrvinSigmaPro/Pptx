@@ -153,8 +153,8 @@ def draw_blue_diagram(c):
 
 def draw_red_diagram(c):
     c.drawImage(ImageReader(RED_BG),IMAGE_X,IMAGE_Y,width=IMAGE_W,height=IMAGE_H,mask='auto')
-    fitted(c,'CONTAMINACIÓN Y ESCASEZ DE AGUA',px(214),py(44),SCALE*315,14.0,COL['red'],True,'center')
-    fitted(c,'EN RÍOS Y ARROYOS LOCALES',px(214),py(65),SCALE*250,8.5,COL['ink'],True,'center')
+    fitted(c,'DETERIORO AMBIENTAL EN RÍOS Y ARROYOS LOCALES',px(214),py(44),SCALE*315,14.0,COL['red'],True,'center')
+    fitted(c,'CONTAMINACIÓN Y ESCASEZ DE AGUA',px(214),py(65),SCALE*250,8.5,COL['ink'],True,'center')
     c.setStrokeColor(HexColor('#272727')); c.setLineWidth(3.0); c.line(px(62),py(170),px(346),py(170))
     p=c.beginPath(); p.moveTo(px(42),py(145)); p.lineTo(px(68),py(170)); p.lineTo(px(42),py(195)); p.close()
     c.setFillColor(HexColor('#080808')); c.drawPath(p,fill=1,stroke=0)
