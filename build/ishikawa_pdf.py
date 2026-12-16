@@ -129,40 +129,40 @@ def draw_blue_diagram(c):
     c.setFillColor(HexColor('#566AA2'))
     p=c.beginPath(); p.moveTo(px(40),py(145)); p.lineTo(px(69),py(170)); p.lineTo(px(40),py(195)); p.close(); c.drawPath(p,fill=1,stroke=0)
     # Six clean, gold bones, positioned beside—not through—the copy.
-    upper=[(91,101,117),(176,101,202),(261,101,287)]
-    lower=[(91,245,117),(176,245,202),(261,245,287)]
+    upper=[(75,101,95),(160,101,180),(245,101,265)]
+    lower=[(75,245,95),(160,245,180),(245,245,265)]
     c.setStrokeColor(COL['gold']); c.setLineWidth(1.5)
     for x,y,join in upper: c.line(px(x),py(y),px(join),py(170)); c.setFillColor(COL['gold']); c.circle(px(x),py(y),2.4,fill=1,stroke=0)
     for x,y,join in lower: c.line(px(x),py(y),px(join),py(170)); c.setFillColor(COL['gold']); c.circle(px(x),py(y),2.4,fill=1,stroke=0)
     top=[
-      (122,'ENERGÍA E INDUSTRIA',['Quema de combustibles fósiles'],['Aire contaminado; gases de efecto invernadero']),
-      (207,'USO DE SUELO',['Deforestación y expansión urbana/agropecuaria'],['Pérdida de hábitats y erosión del suelo']),
-      (299,'AGUAS RESIDUALES',['Aguas negras sin tratar y plásticos'],['Agua contaminada y daño a la fauna']),
+      (137,'ENERGÍA E INDUSTRIA',['Quema de carbón, petróleo y gas en transporte e industria'],['Humo y gases de efecto invernadero elevan la temperatura']),
+      (222,'USO DE SUELO',['Tala de bosques y expansión de ciudades y cultivos'],['Hábitats fragmentados, erosión y pérdida de especies']),
+      (307,'AGUAS Y PLÁSTICOS',['Descargas domésticas sin tratar y desechos plásticos'],['Ríos contaminados; daño a fauna y riesgos para la salud']),
     ]
     bottom=[
-      (122,'CONSUMO DE RECURSOS',['Exceso de agua, pesca y extracción de madera'],['Escasez de recursos y pérdida económica']),
-      (207,'EFECTOS EN SALUD',['Emisiones y contaminación ambiental'],['Clima extremo y enfermedades respiratorias']),
-      (299,'BIODIVERSIDAD',['Tala, expansión y residuos'],['Extinción de especies y ecosistemas degradados']),
+      (137,'CONSUMO DE RECURSOS',['Uso excesivo de agua, pesca intensiva y tala maderera'],['Escasez, menor producción y pérdidas económicas']),
+      (222,'CLIMA Y SALUD',['Emisiones de transporte, industria y quema de vegetación'],['Calentamiento, olas de calor y enfermedades respiratorias']),
+      (307,'BIODIVERSIDAD',['Deforestación y extracción de recursos sin control'],['Extinción de especies y desequilibrio de ecosistemas']),
     ]
     def blue_cell(x,title,causes,effects,top_row=True):
-        w=SCALE*78; xpt=px(x)
+        w=SCALE*72; xpt=px(x)
         if top_row:
             c.setFillColor(HexColor('#8BD6F0')); c.roundRect(xpt-w/2,py(91)-5,w,15,7,fill=1,stroke=0)
-            fitted(c,title,xpt,py(88),w-7,6.4,COL['ink'],True,'center')
-            y=111
+            fitted(c,title,xpt,py(88),w-7,6.2,COL['ink'],True,'center')
+            y=109
         else:
             c.setFillColor(HexColor('#8BD6F0')); c.roundRect(xpt-w/2,py(252)-5,w,15,7,fill=1,stroke=0)
-            fitted(c,title,xpt,py(249),w-7,6.4,COL['ink'],True,'center')
-            y=187
-        fitted(c,'CAUSA',xpt,py(y),w,6.4,COL['blue'],True,'center')
+            fitted(c,title,xpt,py(249),w-7,6.2,COL['ink'],True,'center')
+            y=185
+        fitted(c,'CAUSA',xpt,py(y),w,6.2,COL['blue'],True,'center')
         cause_lines=[]
-        for phrase in causes: cause_lines.extend(wrap(phrase,'DejaVu',6.1,w-8))
-        for j,line in enumerate(cause_lines[:2]): fitted(c,line,xpt,py(y+9+j*7),w-8,6.1,COL['ink'],False,'center')
-        ey=y+27
-        fitted(c,'EFECTO',xpt,py(ey),w,6.4,COL['green'],True,'center')
+        for phrase in causes: cause_lines.extend(wrap(phrase,'DejaVu',5.9,w-8))
+        for j,line in enumerate(cause_lines[:3]): fitted(c,line,xpt,py(y+9+j*7),w-8,5.9,COL['ink'],False,'center')
+        ey=y+33
+        fitted(c,'EFECTO',xpt,py(ey),w,6.2,COL['green'],True,'center')
         effect_lines=[]
-        for phrase in effects: effect_lines.extend(wrap(phrase,'DejaVu',6.1,w-8))
-        for j,line in enumerate(effect_lines[:2]): fitted(c,line,xpt,py(ey+9+j*7),w-8,6.1,COL['ink'],False,'center')
+        for phrase in effects: effect_lines.extend(wrap(phrase,'DejaVu',5.9,w-8))
+        for j,line in enumerate(effect_lines[:2]): fitted(c,line,xpt,py(ey+9+j*7),w-8,5.9,COL['ink'],False,'center')
     for item in top: blue_cell(*item,True)
     for item in bottom: blue_cell(*item,False)
     # Fish head is the problem label, fully redrawn on a blank field.
