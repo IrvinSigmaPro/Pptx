@@ -34,25 +34,15 @@ def clean_blue():
     d.rectangle((q(38),q(58),q(427),q(286)),fill=BG)
     # Remove the old left fish-tail silhouette as part of the rewrite.
     d.rectangle((q(13),q(121),q(61),q(221)),fill=BG)
-    # Keep the template's blue title ribbon, replacing its English label.
-    left=(49,66,88); right=(57,76,143)
-    for xx in range(q(35),q(429)):
-        t=(xx-q(35))/max(1,q(429)-q(35)); col=tuple(round(left[i]*(1-t)+right[i]*t) for i in range(3))
-        d.line((xx,q(30),xx,q(53)),fill=col,width=1)
-    d.line((q(191),q(47),q(428),q(47)),fill=(232,174,67),width=max(1,q(.45)))
+    # Clear the old blue title ribbon so a centered title can be placed on a clean background.
+    d.rectangle((q(30),q(28),q(429),q(55)),fill=BG)
     # Remove the crown watermark and badge entirely.
     d.rounded_rectangle((q(383),q(268),q(425),q(296)),radius=q(10),fill=BG)
-    # Add a full-page wash of forest, cleared land and distant industry behind the fishbone.
+    # Use the downloaded realistic deforestation photo as a full-page, washed background.
     size=src.size
     art=ImageOps.fit(Image.open(ENV_FILE).convert('RGB'),size,method=Image.Resampling.LANCZOS,centering=(0.5,0.58))
     pale=Image.blend(art,Image.new('RGB',size,(255,255,255)),0.28)
     src=Image.blend(src,pale,0.38)
-    # Repaint the blue ribbon over the wash so its title remains crisp and readable.
-    d=ImageDraw.Draw(src)
-    for xx in range(q(35),q(429)):
-        t=(xx-q(35))/max(1,q(429)-q(35)); col=tuple(round(left[i]*(1-t)+right[i]*t) for i in range(3))
-        d.line((xx,q(30),xx,q(53)),fill=col,width=1)
-    d.line((q(191),q(47),q(428),q(47)),fill=(232,174,67),width=max(1,q(.45)))
     return src
 
 RED_PANEL_COLORS=[(211,64,16),(153,15,8),(99,2,10),(211,64,16),(151,12,7),(96,1,9)]
@@ -114,7 +104,7 @@ def wrap(text,face,size,maxw):
 
 def draw_blue_diagram(c):
     c.drawImage(ImageReader(BLUE_BG),IMAGE_X,IMAGE_Y,width=IMAGE_W,height=IMAGE_H,mask='auto')
-    fitted(c,'DETERIORO AMBIENTAL POR ACTIVIDADES HUMANAS',px(52),py(42),SCALE*355,11.7,COL['white'],True)
+    fitted(c,'DETERIORO AMBIENTAL POR ACTIVIDADES HUMANAS',px(214),py(44),SCALE*315,14.0,COL['red'],True,'center')
     c.setStrokeColor(HexColor('#697FAD')); c.setLineWidth(3.0); c.line(px(67),py(170),px(349),py(170))
     c.setFillColor(HexColor('#566AA2'))
     p=c.beginPath(); p.moveTo(px(40),py(145)); p.lineTo(px(69),py(170)); p.lineTo(px(40),py(195)); p.close(); c.drawPath(p,fill=1,stroke=0)
@@ -138,12 +128,12 @@ def draw_blue_diagram(c):
         for phrase in lines: rows.extend(wrap(phrase,'DejaVu',size,width))
         if len(rows)>max_lines: raise ValueError(f'Text does not fit fish branch: {rows}')
         for j,line in enumerate(rows): fitted(c,line,x,py(y+j*line_gap),width,size,COL['ink'],False,'center')
-    panel_fill=HexColor('#EAF8FC'); panel_edge=HexColor('#77C8E5')
+    cause_fill=HexColor('#D9EFFA'); solution_fill=HexColor('#C7E5F3'); panel_edge=HexColor('#48A9D0')
     boxw=SCALE*70; textw=SCALE*58
     # Blue cards are the branch fields: copy is centered inside them and bones stay in the gutters.
     for x,title,causes,effects in top:
         center=px(x); left=center-boxw/2; bottom=py(168); height=SCALE*85
-        c.setFillColor(panel_fill); c.setStrokeColor(panel_edge); c.setLineWidth(.8)
+        c.setFillColor(cause_fill); c.setStrokeColor(panel_edge); c.setLineWidth(.8)
         c.roundRect(left,bottom,boxw,height,6,fill=1,stroke=1)
         fitted(c,title,center,py(94),textw,6.5,COL['ink'],True,'center')
         fitted(c,'CAUSA',center,py(105),textw,6.1,COL['blue'],True,'center')
@@ -152,7 +142,7 @@ def draw_blue_diagram(c):
         centered_lines(effects,center,145,textw,5.8,4,6)
     for i,(x,title,body) in enumerate(solutions,1):
         center=px(x); left=center-boxw/2; bottom=py(274); height=SCALE*97
-        c.setFillColor(panel_fill); c.setStrokeColor(panel_edge); c.setLineWidth(.8)
+        c.setFillColor(solution_fill); c.setStrokeColor(panel_edge); c.setLineWidth(.8)
         c.roundRect(left,bottom,boxw,height,6,fill=1,stroke=1)
         fitted(c,f'SOLUCIÓN {i}',center,py(190),textw,6.4,COL['green'],True,'center')
         fitted(c,title,center,py(202),textw,6.2,COL['ink'],True,'center')
