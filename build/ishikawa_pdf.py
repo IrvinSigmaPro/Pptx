@@ -100,13 +100,13 @@ def draw_blue_diagram(c):
     c.setStrokeColor(HexColor('#697FAD')); c.setLineWidth(3.0); c.line(px(67),py(170),px(349),py(170))
     c.setFillColor(HexColor('#566AA2'))
     p=c.beginPath(); p.moveTo(px(40),py(145)); p.lineTo(px(69),py(170)); p.lineTo(px(40),py(195)); p.close(); c.drawPath(p,fill=1,stroke=0)
-    upper=[(75,88,95),(160,88,180),(245,88,265)]
-    lower=[(75,278,95),(160,278,180),(245,278,265)]
+    upper=[(80,88,101),(170,88,186),(255,88,271)]
+    lower=[(80,278,101),(170,278,186),(255,278,271)]
     c.setStrokeColor(COL['gold']); c.setLineWidth(1.5)
     for x,y,join in upper: c.line(px(x),py(y),px(join),py(170)); c.setFillColor(COL['gold']); c.circle(px(x),py(y),2.4,fill=1,stroke=0)
     for x,y,join in lower: c.line(px(x),py(y),px(join),py(170)); c.setFillColor(COL['gold']); c.circle(px(x),py(y),2.4,fill=1,stroke=0)
     top=[
-      (137,'ENERGÍA E INDUSTRIA',['Quema de carbón, petróleo y gas para electricidad, transporte, fábricas y hogares'],['Emite gases de efecto invernadero y contaminantes del aire; causa calentamiento global, olas de calor, sequías y enfermedades respiratorias']),
+      (137,'ENERGÍA E INDUSTRIA',['Quema de carbón, petróleo y gas para electricidad, transporte, fábricas y hogares'],['Gases de efecto invernadero: calentamiento global, clima extremo, sequías y enfermedades respiratorias']),
       (222,'USO DE SUELO',['Deforestación, tala e incendios forestales; expansión de ciudades, caminos y agricultura'],['Destruye hábitats, extingue especies, erosiona suelos y reduce fertilidad y captura de carbono']),
       (307,'AGUA Y RECURSOS',['Aguas negras sin tratar y plásticos; sobreconsumo de agua, pesca intensiva y extracción de madera'],['Agota y contamina agua dulce, daña fauna y ecosistemas, provoca enfermedades y pérdidas económicas']),
     ]
@@ -115,24 +115,26 @@ def draw_blue_diagram(c):
       (222,'AGUA Y BOSQUES','Reforestar con especies nativas, cuidar zonas ribereñas, restaurar suelos y tratar aguas residuales antes de descargarlas.'),
       (307,'ECONOMÍA CIRCULAR','Separar residuos desde casa, reutilizar, reciclar papel, vidrio y plásticos, compostar orgánicos y evitar desechables.'),
     ]
-    def centered_lines(lines,x,y,width,size,max_lines):
+    def centered_lines(lines,x,y,width,size,max_lines,line_gap=7):
         rows=[]
         for phrase in lines: rows.extend(wrap(phrase,'DejaVu',size,width))
         if len(rows)>max_lines: raise ValueError(f'Text does not fit fish branch: {rows}')
-        for j,line in enumerate(rows): fitted(c,line,x,py(y+j*8),width,size,COL['ink'],False,'center')
+        for j,line in enumerate(rows): fitted(c,line,x,py(y+j*line_gap),width,size,COL['ink'],False,'center')
     for x,title,causes,effects in top:
-        center=px(x); width=SCALE*78
-        # Titles are centered horizontally and vertically in both rows of blue capsules.
+        center=px(x); width=SCALE*63
+        # Capsule labels are centered; copy is constrained to the clear lanes between bones.
         c.setFillColor(HexColor('#8BD6F0')); c.roundRect(center-width/2,py(77)-5,width,15,7,fill=1,stroke=0)
-        fitted(c,title,center,py(74),width-7,6.6,COL['ink'],True,'center')
-        fitted(c,'CAUSA',center,py(96),width,6.6,COL['blue'],True,'center')
-        centered_lines(causes,center,105,width-10,6.4,3)
-        fitted(c,'EFECTO',center,py(130),width,6.6,COL['green'],True,'center')
-        centered_lines(effects,center,139,width-10,6.4,4)
+        fitted(c,title,center,py(74),width-6,6.3,COL['ink'],True,'center')
+        fitted(c,'CAUSA',center,py(94),width,6.4,COL['blue'],True,'center')
+        centered_lines(causes,center,102,width-10,6.0,4,7)
+        fitted(c,'EFECTO',center,py(132),width,6.4,COL['green'],True,'center')
+        centered_lines(effects,center,140,width-10,6.0,4,7)
     for i,(x,title,body) in enumerate(solutions,1):
-        center=px(x); width=SCALE*78
-        fitted(c,f'SOLUCIÓN {i}',center,py(190),width,6.5,COL['green'],True,'center')
-        centered_lines([body],center,200,width-10,6.4,7)
+        center=px(x); width=SCALE*63
+        fitted(c,f'SOLUCIÓN {i}',center,py(190),width,6.3,COL['green'],True,'center')
+        centered_lines([body],center,200,width-10,6.0,7,8)
+        c.setFillColor(HexColor('#8BD6F0')); c.roundRect(center-width/2,py(281)-5,width,15,7,fill=1,stroke=0)
+        fitted(c,title,center,py(278),width-6,6.2,COL['ink'],True,'center')
         c.setFillColor(HexColor('#8BD6F0')); c.roundRect(center-width/2,py(281)-5,width,15,7,fill=1,stroke=0)
         fitted(c,title,center,py(278),width-7,6.5,COL['ink'],True,'center')
     p=c.beginPath(); p.moveTo(px(345),py(143)); p.lineTo(px(391),py(143)); p.lineTo(px(417),py(170)); p.lineTo(px(391),py(197)); p.lineTo(px(345),py(197)); p.lineTo(px(357),py(170)); p.close()
