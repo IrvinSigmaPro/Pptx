@@ -1,6 +1,6 @@
 """Create two selectable-text Ishikawa diagrams using two different user-supplied templates."""
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageOps, ImageChops
+from PIL import Image, ImageDraw, ImageOps
 from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
@@ -63,16 +63,11 @@ def clean_red():
     d.rectangle((44*UPSCALE,25*UPSCALE,364*UPSCALE,78*UPSCALE),fill=(255,255,255))
     d.rectangle((113*UPSCALE,264*UPSCALE,280*UPSCALE,287*UPSCALE),fill=(255,255,255))
     d.rectangle((338*UPSCALE,257*UPSCALE,426*UPSCALE,301*UPSCALE),fill=(255,255,255))
-    # Add a pale stream-and-riverbank illustration behind page 2's rebuilt fishbone.
-    x0,y0,x1,y1=12*UPSCALE,78*UPSCALE,416*UPSCALE,291*UPSCALE
-    size=(x1-x0,y1-y0); sw,sh=size
+    # Wash the entire page with the stream illustration, retaining the red template frame/decor.
+    size=src.size
     art=ImageOps.fit(Image.open(WATER_FILE).convert('RGB'),size,method=Image.Resampling.LANCZOS,centering=(0.5,0.58))
-    pale=Image.blend(art,Image.new('RGB',size,(255,255,255)),0.20)
-    fade=18*UPSCALE; max_alpha=118
-    xm=Image.new('L',(sw,1)); xm.putdata([int(max_alpha*min(1,x/fade,(sw-1-x)/fade)) for x in range(sw)])
-    ym=Image.new('L',(1,sh)); ym.putdata([int(max_alpha*min(1,y/fade,(sh-1-y)/fade)) for y in range(sh)])
-    mask=ImageChops.darker(xm.resize(size),ym.resize(size))
-    src.paste(pale,(x0,y0),mask)
+    pale=Image.blend(art,Image.new('RGB',size,(255,255,255)),0.24)
+    src=Image.blend(src,pale,0.42)
     return src
 
 BLUE_BG=clean_blue(); RED_BG=clean_red()
@@ -117,14 +112,14 @@ def draw_blue_diagram(c):
     for x,y,join in upper: c.line(px(x),py(y),px(join),py(170)); c.setFillColor(COL['gold']); c.circle(px(x),py(y),2.4,fill=1,stroke=0)
     for x,y,join in lower: c.line(px(x),py(y),px(join),py(170)); c.setFillColor(COL['gold']); c.circle(px(x),py(y),2.4,fill=1,stroke=0)
     top=[
-      (137,'ENERGÍA E INDUSTRIA',['Quema de carbón, petróleo y gas para electricidad, transporte, fábricas y hogares'],['Gases de efecto invernadero: calentamiento global, clima extremo, sequías y enfermedades respiratorias']),
-      (222,'USO DE SUELO',['Deforestación, tala e incendios forestales; expansión de ciudades, caminos y agricultura'],['Destruye hábitats, extingue especies, erosiona suelos y reduce fertilidad y captura de carbono']),
-      (307,'AGUA Y RECURSOS',['Aguas negras sin tratar y plásticos; sobreconsumo de agua, pesca intensiva y extracción de madera'],['Agota y contamina agua dulce, daña fauna y ecosistemas, provoca enfermedades y pérdidas económicas']),
+      (137,'ENERGÍA Y EMISIONES',['Quema de carbón, petróleo y gas en plantas eléctricas, fábricas, transporte y hogares; alto consumo energético'],['Más gases de efecto invernadero y smog: calentamiento global, olas de calor, sequías y daños respiratorios']),
+      (222,'PÉRDIDA DE BOSQUES',['Tala e incendios forestales, expansión urbana y agricultura intensiva sobre ecosistemas naturales'],['Fragmentación de hábitats, extinción de especies, erosión y pérdida de fertilidad y captura de carbono']),
+      (307,'CONTAMINACIÓN Y SOBREUSO',['Descargas sin tratar, plásticos, extracción excesiva de agua y madera y pesca no sostenible'],['Escasez y contaminación de agua dulce, daño a fauna y salud, deterioro de ecosistemas y pérdidas económicas']),
     ]
     solutions=[
-      (137,'ENERGÍA LIMPIA','Instalar paneles solares y almacenamiento; cambiar a iluminación LED y mejorar eficiencia en hogares, comercios y servicios públicos.'),
-      (222,'AGUA Y BOSQUES','Reforestar con especies nativas, cuidar zonas ribereñas, restaurar suelos y tratar aguas residuales antes de descargarlas.'),
-      (307,'ECONOMÍA CIRCULAR','Separar residuos desde casa, reutilizar, reciclar papel, vidrio y plásticos, compostar orgánicos y evitar desechables.'),
+      (137,'ENERGÍA LIMPIA','Instalar energía solar, usar equipos y focos eficientes, ahorrar electricidad y priorizar transporte público para reducir emisiones.'),
+      (222,'RESTAURACIÓN NATIVA','Reforestar con especies nativas, prevenir tala e incendios, proteger hábitats y restaurar suelos erosionados.'),
+      (307,'CONSUMO RESPONSABLE','Tratar aguas residuales, reducir plásticos, reciclar y compostar; usar agua, pesca y madera de forma sostenible.'),
     ]
     def centered_lines(lines,x,y,width,size,max_lines,line_gap=7):
         rows=[]
