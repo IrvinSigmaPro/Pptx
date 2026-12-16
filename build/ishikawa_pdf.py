@@ -1,6 +1,6 @@
 """Create two selectable-text Ishikawa diagrams using two different user-supplied templates."""
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps, ImageChops
 from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
@@ -12,9 +12,10 @@ ROOT=Path(__file__).resolve().parents[1]
 ASSETS=Path(__file__).resolve().parent
 BLUE_FILE=ASSETS/'template_blue_source.png'  # blue, six-branch template from reference image 2
 RED_FILE=ASSETS/'template_red_source.png'    # red, six-branch template from reference image 2
+WATER_FILE=ASSETS/'water_background.png'    # pale local-stream artwork used only on page 2
 OUT=ROOT/'Ishikawa_Deterioro_Ambiental.pdf'
-if not BLUE_FILE.exists() or not RED_FILE.exists():
-    raise FileNotFoundError('Need both cropped user templates in build/template_*_source.png')
+if not BLUE_FILE.exists() or not RED_FILE.exists() or not WATER_FILE.exists():
+    raise FileNotFoundError('Need both source templates and build/water_background.png')
 
 W,H=428,302
 UPSCALE=4
@@ -62,6 +63,16 @@ def clean_red():
     d.rectangle((44*UPSCALE,25*UPSCALE,364*UPSCALE,78*UPSCALE),fill=(255,255,255))
     d.rectangle((113*UPSCALE,264*UPSCALE,280*UPSCALE,287*UPSCALE),fill=(255,255,255))
     d.rectangle((338*UPSCALE,257*UPSCALE,426*UPSCALE,301*UPSCALE),fill=(255,255,255))
+    # Add a pale stream-and-riverbank illustration behind page 2's rebuilt fishbone.
+    x0,y0,x1,y1=12*UPSCALE,78*UPSCALE,416*UPSCALE,291*UPSCALE
+    size=(x1-x0,y1-y0); sw,sh=size
+    art=ImageOps.fit(Image.open(WATER_FILE).convert('RGB'),size,method=Image.Resampling.LANCZOS,centering=(0.5,0.58))
+    pale=Image.blend(art,Image.new('RGB',size,(255,255,255)),0.20)
+    fade=18*UPSCALE; max_alpha=118
+    xm=Image.new('L',(sw,1)); xm.putdata([int(max_alpha*min(1,x/fade,(sw-1-x)/fade)) for x in range(sw)])
+    ym=Image.new('L',(1,sh)); ym.putdata([int(max_alpha*min(1,y/fade,(sh-1-y)/fade)) for y in range(sh)])
+    mask=ImageChops.darker(xm.resize(size),ym.resize(size))
+    src.paste(pale,(x0,y0),mask)
     return src
 
 BLUE_BG=clean_blue(); RED_BG=clean_red()
