@@ -100,20 +100,20 @@ def draw_blue_diagram(c):
     c.setStrokeColor(HexColor('#697FAD')); c.setLineWidth(3.0); c.line(px(67),py(170),px(349),py(170))
     c.setFillColor(HexColor('#566AA2'))
     p=c.beginPath(); p.moveTo(px(40),py(145)); p.lineTo(px(69),py(170)); p.lineTo(px(40),py(195)); p.close(); c.drawPath(p,fill=1,stroke=0)
-    upper=[(75,101,95),(160,101,180),(245,101,265)]
+    upper=[(75,88,95),(160,88,180),(245,88,265)]
     lower=[(75,278,95),(160,278,180),(245,278,265)]
     c.setStrokeColor(COL['gold']); c.setLineWidth(1.5)
     for x,y,join in upper: c.line(px(x),py(y),px(join),py(170)); c.setFillColor(COL['gold']); c.circle(px(x),py(y),2.4,fill=1,stroke=0)
     for x,y,join in lower: c.line(px(x),py(y),px(join),py(170)); c.setFillColor(COL['gold']); c.circle(px(x),py(y),2.4,fill=1,stroke=0)
     top=[
-      (137,'ENERGÍA E INDUSTRIA',['Quema de carbón, petróleo y gas en transporte e industria'],['Calentamiento global, clima extremo y enfermedades respiratorias']),
-      (222,'USO DE SUELO',['Deforestación y expansión urbana y agrícola'],['Extinción de especies, erosión y degradación del suelo']),
-      (307,'AGUA Y RECURSOS',['Aguas negras sin tratar, plásticos, exceso de agua, pesca y extracción de madera'],['Escasez y contaminación del agua; daño a fauna y pérdidas económicas']),
+      (137,'ENERGÍA E INDUSTRIA',['Quema de carbón, petróleo y gas para electricidad, transporte e industria'],['Gases de efecto invernadero y contaminación del aire: calentamiento global, clima extremo y enfermedades respiratorias']),
+      (222,'USO DE SUELO',['Deforestación, tala e incendios; expansión de ciudades y agricultura'],['Destrucción de hábitats, extinción de especies, erosión y menor captura de carbono']),
+      (307,'AGUA Y RECURSOS',['Aguas negras sin tratar y plásticos; consumo excesivo de agua, pesca y extracción de madera'],['Escasez y contaminación del agua dulce, daño a fauna y ecosistemas, enfermedades y pérdidas económicas']),
     ]
     solutions=[
-      (137,'ENERGÍA LIMPIA','Transición a paneles solares y eficiencia energética en hogares, comercios y servicios públicos.'),
-      (222,'AGUA Y BOSQUES','Reforestar con especies nativas y tratar las aguas residuales antes de descargarlas.'),
-      (307,'ECONOMÍA CIRCULAR','Separar residuos, reciclar materiales y compostar los residuos orgánicos.'),
+      (137,'ENERGÍA LIMPIA','Instalar paneles solares y baterías; cambiar a iluminación LED y reducir el consumo en hogares, comercios y servicios públicos.'),
+      (222,'AGUA Y BOSQUES','Reforestar con especies nativas, proteger zonas ribereñas y tratar las aguas residuales antes de descargarlas.'),
+      (307,'ECONOMÍA CIRCULAR','Separar residuos desde casa, reutilizar y reciclar materiales, compostar orgánicos y reducir plásticos desechables.'),
     ]
     def centered_lines(lines,x,y,width,size,max_lines):
         rows=[]
@@ -122,16 +122,17 @@ def draw_blue_diagram(c):
         for j,line in enumerate(rows): fitted(c,line,x,py(y+j*7),width,size,COL['ink'],False,'center')
     for x,title,causes,effects in top:
         center=px(x); width=SCALE*72
-        c.setFillColor(HexColor('#8BD6F0')); c.roundRect(center-width/2,py(91)-5,width,15,7,fill=1,stroke=0)
-        fitted(c,title,center,py(88),width-7,6.2,COL['ink'],True,'center')
-        fitted(c,'CAUSA',center,py(109),width,6.2,COL['blue'],True,'center')
-        centered_lines(causes,center,118,width-8,5.8,3)
-        fitted(c,'EFECTO',center,py(142),width,6.2,COL['green'],True,'center')
-        centered_lines(effects,center,151,width-8,5.8,3)
+        # Labels are centered horizontally and vertically in the original blue capsules.
+        c.setFillColor(HexColor('#8BD6F0')); c.roundRect(center-width/2,py(77)-5,width,15,7,fill=1,stroke=0)
+        fitted(c,title,center,py(74),width-7,6.2,COL['ink'],True,'center')
+        fitted(c,'CAUSA',center,py(96),width,6.2,COL['blue'],True,'center')
+        centered_lines(causes,center,105,width-8,5.8,3)
+        fitted(c,'EFECTO',center,py(130),width,6.2,COL['green'],True,'center')
+        centered_lines(effects,center,138,width-8,5.8,4)
     for i,(x,title,body) in enumerate(solutions,1):
         center=px(x); width=SCALE*72
         fitted(c,f'SOLUCIÓN {i}',center,py(190),width,6.1,COL['green'],True,'center')
-        centered_lines([body],center,200,width-8,5.8,5)
+        centered_lines([body],center,200,width-8,5.8,7)
         c.setFillColor(HexColor('#8BD6F0')); c.roundRect(center-width/2,py(281)-5,width,15,7,fill=1,stroke=0)
         fitted(c,title,center,py(278),width-7,6.0,COL['ink'],True,'center')
     p=c.beginPath(); p.moveTo(px(345),py(143)); p.lineTo(px(391),py(143)); p.lineTo(px(417),py(170)); p.lineTo(px(391),py(197)); p.lineTo(px(345),py(197)); p.lineTo(px(357),py(170)); p.close()
