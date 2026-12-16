@@ -65,7 +65,7 @@ def clean_red():
     return src
 
 BLUE_BG=clean_blue(); RED_BG=clean_red()
-PAGE_W=864.0; PAGE_H=740.0; IMAGE_W=780.0; SCALE=IMAGE_W/W; IMAGE_H=H*SCALE; IMAGE_X=(PAGE_W-IMAGE_W)/2; IMAGE_Y=PAGE_H-IMAGE_H-8
+PAGE_W=864.0; PAGE_H=560.0; IMAGE_W=780.0; SCALE=IMAGE_W/W; IMAGE_H=H*SCALE; IMAGE_X=(PAGE_W-IMAGE_W)/2; IMAGE_Y=PAGE_H-IMAGE_H-8
 COL={
  'navy':HexColor('#263B4C'),'blue':HexColor('#3D5889'),'cyan':HexColor('#8BD6F0'),
  'cyan2':HexColor('#4AAFD4'),'ink':HexColor('#243B4A'),'muted':HexColor('#506979'),
@@ -94,32 +94,23 @@ def wrap(text,face,size,maxw):
     if cur: lines.append(cur)
     return lines
 
-def draw_impacts(c,items,accent):
-    c.setFillColor(COL['ink']); c.setFont('DejaVu-Bold',8.2); c.drawString(18,166,'EFECTOS PRINCIPALES')
-    margin=18; gap=10; w=(PAGE_W-2*margin-3*gap)/4; y=119; h=39
-    for i,(title,body) in enumerate(items):
-        x=margin+i*(w+gap)
-        c.setFillColor(COL['pale']); c.setStrokeColor(COL['border']); c.setLineWidth(.7); c.roundRect(x,y,w,h,6,fill=1,stroke=1)
-        c.setFillColor(accent); c.setFont('DejaVu-Bold',7.0); c.drawString(x+8,y+25,title)
-        lines=wrap(body,'DejaVu',6.9,w-16)
-        if len(lines)>2: raise ValueError(f'Impact text too long: {body}')
-        c.setFillColor(COL['muted']); c.setFont('DejaVu',6.9)
-        for j,line in enumerate(lines): c.drawString(x+8,y+14-j*9,line)
-
 def draw_solutions(c,items,accent):
-    margin=18; gap=12; w=(PAGE_W-2*margin-2*gap)/3; y=10; h=101
+    # Compact solution strip placed inside the lower blank area of the fish template.
+    margin=48; gap=12; w=(PAGE_W-2*margin-2*gap)/3; y=8; h=68
+    c.setFillColor(COL['ink']); c.setFont('DejaVu-Bold',7.6)
+    c.drawString(margin,83,'PROPUESTAS DE SOLUCIÓN')
     for i,(title,body) in enumerate(items):
         x=margin+i*(w+gap)
-        c.setFillColor(COL['white']); c.setStrokeColor(COL['border']); c.setLineWidth(.8); c.roundRect(x,y,w,h,8,fill=1,stroke=1)
-        c.setFillColor(accent if i<2 else COL['green']); c.roundRect(x,y+h-6,w,6,3,fill=1,stroke=0)
-        c.setFillColor(accent if i<2 else COL['green']); c.circle(x+18,y+h-23,9,fill=1,stroke=0)
-        c.setFillColor(COL['white']); c.setFont('DejaVu-Bold',7); c.drawCentredString(x+18,y+h-25.5,str(i+1))
-        fitted(c,title,x+34,y+h-27,w-46,9.0,COL['ink'],True)
-        c.setStrokeColor(COL['border']); c.line(x+12,y+h-38,x+w-12,y+h-38)
-        lines=wrap(body,'DejaVu',7.6,w-24)
-        if len(lines)>4: raise ValueError(f'Solution text overflows card: {title}')
-        c.setFillColor(COL['muted']); c.setFont('DejaVu',7.6)
-        for j,line in enumerate(lines): c.drawString(x+12,y+h-54-j*11,line)
+        c.setFillColor(COL['white']); c.setStrokeColor(COL['border']); c.setLineWidth(.65); c.roundRect(x,y,w,h,6,fill=1,stroke=1)
+        c.setFillColor(accent if i<2 else COL['green']); c.roundRect(x,y+h-4,w,4,2,fill=1,stroke=0)
+        c.setFillColor(accent if i<2 else COL['green']); c.circle(x+13,y+h-16,6.5,fill=1,stroke=0)
+        c.setFillColor(COL['white']); c.setFont('DejaVu-Bold',6.2); c.drawCentredString(x+13,y+h-18,str(i+1))
+        fitted(c,title,x+25,y+h-18,w-34,7.4,COL['ink'],True)
+        c.setStrokeColor(COL['border']); c.setLineWidth(.5); c.line(x+9,y+h-25,x+w-9,y+h-25)
+        lines=wrap(body,'DejaVu',6.6,w-18)
+        if len(lines)>4: raise ValueError(f'Solution text overflows in-diagram card: {title}')
+        c.setFillColor(COL['muted']); c.setFont('DejaVu',6.6)
+        for j,line in enumerate(lines): c.drawString(x+9,y+h-36-j*8,line)
 
 def draw_blue_diagram(c):
     c.drawImage(ImageReader(BLUE_BG),IMAGE_X,IMAGE_Y,width=IMAGE_W,height=IMAGE_H,mask='auto')
@@ -222,18 +213,6 @@ def draw_red_diagram(c):
     fitted(c,'PROBLEMA',px(379),py(165),SCALE*50,5.3,COL['white'],True,'center')
     fitted(c,'AGUA LOCAL',px(379),py(176),SCALE*50,6.5,COL['white'],True,'center')
 
-GLOBAL_IMPACTS=[
- ('CLIMA','Calentamiento global y clima extremo.'),
- ('BIODIVERSIDAD','Extinción de especies y erosión del suelo.'),
- ('AGUA','Escasez y contaminación del agua.'),
- ('SALUD / ECONOMÍA','Enfermedades respiratorias y pérdidas económicas.'),
-]
-WATER_IMPACTS=[
- ('AGUA LIMPIA','Falta para consumo humano y agrícola.'),
- ('FAUNA','Muerte de peces y fauna acuática.'),
- ('ENTORNO','Malos olores y deterioro de los cauces.'),
- ('SALUD','Enfermedades gastrointestinales y de la piel.'),
-]
 GLOBAL_SOLUTIONS=[
  ('ENERGÍA LIMPIA','Transición a paneles solares y eficiencia energética en hogares, comercios y servicios públicos.'),
  ('AGUA Y BOSQUES','Reforestar con especies nativas y tratar las aguas residuales antes de descargarlas.'),
@@ -250,10 +229,10 @@ c.setTitle('Dos diagramas Ishikawa en plantillas distintas')
 c.setAuthor('OpenAI'); c.setSubject('Plantillas del usuario, texto seleccionable, causas, efectos y propuestas')
 # Page 1: blue template for environmental deterioration; crown watermark removed from source.
 draw_blue_diagram(c)
-draw_impacts(c,GLOBAL_IMPACTS,COL['cyan2']); draw_solutions(c,GLOBAL_SOLUTIONS,COL['cyan2'])
+draw_solutions(c,GLOBAL_SOLUTIONS,COL['cyan2'])
 c.showPage()
 # Page 2: distinct red template for local river/stream pollution; footer logo removed.
 draw_red_diagram(c)
-draw_impacts(c,WATER_IMPACTS,COL['orange']); draw_solutions(c,WATER_SOLUTIONS,COL['orange'])
+draw_solutions(c,WATER_SOLUTIONS,COL['orange'])
 c.showPage(); c.save()
 print('Created:',OUT)
