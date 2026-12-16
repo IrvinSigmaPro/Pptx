@@ -112,7 +112,7 @@ def draw_blue_diagram(c):
     for x,y,join in upper: c.line(px(x),py(y),px(join),py(170)); c.setFillColor(COL['gold']); c.circle(px(x),py(y),2.4,fill=1,stroke=0)
     for x,y,join in lower: c.line(px(x),py(y),px(join),py(170)); c.setFillColor(COL['gold']); c.circle(px(x),py(y),2.4,fill=1,stroke=0)
     top=[
-      (137,'ENERGÍA Y EMISIONES',['Quema de carbón, petróleo y gas en plantas eléctricas, fábricas, transporte y hogares; alto consumo energético'],['Más gases de efecto invernadero y smog: calentamiento global, olas de calor, sequías y daños respiratorios']),
+      (137,'ENERGÍA Y EMISIONES',['Quema de carbón, petróleo y gas en plantas eléctricas, fábricas, transporte y hogares; alto consumo energético'],['Contaminación del aire y gases invernadero causan calentamiento, olas de calor, sequías y daños respiratorios']),
       (222,'PÉRDIDA DE BOSQUES',['Tala e incendios forestales, expansión urbana y agricultura intensiva sobre ecosistemas naturales'],['Fragmentación de hábitats, extinción de especies, erosión y pérdida de fertilidad y captura de carbono']),
       (307,'CONTAMINACIÓN Y SOBREUSO',['Descargas sin tratar, plásticos, extracción excesiva de agua y madera y pesca no sostenible'],['Escasez y contaminación de agua dulce, daño a fauna y salud, deterioro de ecosistemas y pérdidas económicas']),
     ]
@@ -167,7 +167,7 @@ def draw_red_diagram(c):
     solutions=[
       (111,'SANEAMIENTO','Instalar filtros domésticos y plantas comunitarias para tratar aguas grises y negras antes de descargar.'),
       (198,'CONTENEDORES Y LIMPIEZA','Colocar contenedores en sitios críticos, sancionar tiraderos clandestinos y organizar jornadas periódicas.'),
-      (285,'REFORESTACIÓN RIBEREÑA','Sembrar árboles nativos en las riberas para estabilizar el suelo, reducir azolve y recargar acuíferos.'),
+      (285,'REFORESTACIÓN RIBEREÑA','Sembrar árboles nativos, limitar agroquímicos y controlar el pastoreo para proteger el suelo y recargar acuíferos.'),
     ]
     c.setStrokeColor(HexColor('#C63D22')); c.setLineWidth(1.4)
     for x in (94,181,268):
