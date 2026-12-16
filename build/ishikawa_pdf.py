@@ -13,9 +13,10 @@ ASSETS=Path(__file__).resolve().parent
 BLUE_FILE=ASSETS/'template_blue_source.png'  # blue, six-branch template from reference image 2
 RED_FILE=ASSETS/'template_red_source.png'    # red, six-branch template from reference image 2
 WATER_FILE=ASSETS/'water_background.png'    # pale local-stream artwork used only on page 2
+ENV_FILE=ASSETS/'environment_background.png' # pale forest/industry artwork for page 1
 OUT=ROOT/'Ishikawa_Deterioro_Ambiental.pdf'
-if not BLUE_FILE.exists() or not RED_FILE.exists() or not WATER_FILE.exists():
-    raise FileNotFoundError('Need both source templates and build/water_background.png')
+if not BLUE_FILE.exists() or not RED_FILE.exists() or not WATER_FILE.exists() or not ENV_FILE.exists():
+    raise FileNotFoundError('Need both source templates and both themed backgrounds in build/')
 
 W,H=428,302
 UPSCALE=4
@@ -41,6 +42,17 @@ def clean_blue():
     d.line((q(191),q(47),q(428),q(47)),fill=(232,174,67),width=max(1,q(.45)))
     # Remove the crown watermark and badge entirely.
     d.rounded_rectangle((q(383),q(268),q(425),q(296)),radius=q(10),fill=BG)
+    # Add a full-page wash of forest, cleared land and distant industry behind the fishbone.
+    size=src.size
+    art=ImageOps.fit(Image.open(ENV_FILE).convert('RGB'),size,method=Image.Resampling.LANCZOS,centering=(0.5,0.58))
+    pale=Image.blend(art,Image.new('RGB',size,(255,255,255)),0.28)
+    src=Image.blend(src,pale,0.38)
+    # Repaint the blue ribbon over the wash so its title remains crisp and readable.
+    d=ImageDraw.Draw(src)
+    for xx in range(q(35),q(429)):
+        t=(xx-q(35))/max(1,q(429)-q(35)); col=tuple(round(left[i]*(1-t)+right[i]*t) for i in range(3))
+        d.line((xx,q(30),xx,q(53)),fill=col,width=1)
+    d.line((q(191),q(47),q(428),q(47)),fill=(232,174,67),width=max(1,q(.45)))
     return src
 
 RED_PANEL_COLORS=[(211,64,16),(153,15,8),(99,2,10),(211,64,16),(151,12,7),(96,1,9)]
@@ -102,7 +114,7 @@ def wrap(text,face,size,maxw):
 
 def draw_blue_diagram(c):
     c.drawImage(ImageReader(BLUE_BG),IMAGE_X,IMAGE_Y,width=IMAGE_W,height=IMAGE_H,mask='auto')
-    fitted(c,'ISHIKAWA  |  DETERIORO AMBIENTAL POR ACTIVIDADES HUMANAS',px(52),py(42),SCALE*355,11.7,COL['white'],True)
+    fitted(c,'DETERIORO AMBIENTAL POR ACTIVIDADES HUMANAS',px(52),py(42),SCALE*355,11.7,COL['white'],True)
     c.setStrokeColor(HexColor('#697FAD')); c.setLineWidth(3.0); c.line(px(67),py(170),px(349),py(170))
     c.setFillColor(HexColor('#566AA2'))
     p=c.beginPath(); p.moveTo(px(40),py(145)); p.lineTo(px(69),py(170)); p.lineTo(px(40),py(195)); p.close(); c.drawPath(p,fill=1,stroke=0)
@@ -117,9 +129,9 @@ def draw_blue_diagram(c):
       (307,'CONTAMINACIÓN Y SOBREUSO',['Descargas sin tratar, plásticos, extracción excesiva de agua y madera y pesca no sostenible'],['Escasez y contaminación de agua dulce, daño a fauna y salud, deterioro de ecosistemas y pérdidas económicas']),
     ]
     solutions=[
-      (137,'ENERGÍA LIMPIA','Instalar energía solar, usar equipos y focos eficientes, ahorrar electricidad y priorizar transporte público para reducir emisiones.'),
-      (222,'RESTAURACIÓN NATIVA','Reforestar con especies nativas, prevenir tala e incendios, proteger hábitats y restaurar suelos erosionados.'),
-      (307,'CONSUMO RESPONSABLE','Tratar aguas residuales, reducir plásticos, reciclar y compostar; usar agua, pesca y madera de forma sostenible.'),
+      (137,'ENERGÍA LIMPIA','Instalar paneles solares y almacenamiento; cambiar a focos LED y equipos eficientes, aislar edificios y priorizar transporte público y bicicleta.'),
+      (222,'RESTAURACIÓN NATIVA','Reforestar con especies nativas, conectar hábitats, prevenir tala e incendios, proteger áreas naturales y recuperar suelos erosionados.'),
+      (307,'CONSUMO RESPONSABLE','Tratar aguas residuales, reparar fugas, reducir plásticos desechables, separar y reciclar residuos, compostar orgánicos y manejar pesca y madera sosteniblemente.'),
     ]
     def centered_lines(lines,x,y,width,size,max_lines,line_gap=7):
         rows=[]
