@@ -40,11 +40,15 @@ c.setFont('DV',8.5); c.setFillColor(HexColor('#D5E8ED'))
 c.drawRightString(PAGE_W-38,PAGE_H-105,'Elaboración: 16 de diciembre de 2026  |  Autor(a): __________________')
 
 x=42; w=PAGE_W-84; y=PAGE_H-128
-# Abstract band
-rounded(c,x,y-51,w,45,PALE,None,8)
+# Abstract band with a river photograph, keeping the original one-page essay text intact.
+rounded(c,x,y-65,w,59,PALE,HexColor('#C8E2E5'),9)
 c.setFillColor(BLUE); c.setFont('DVB',8.5); c.drawString(x+11,y-21,'ABSTRACT / RESUMEN')
-style_abs=ParagraphStyle('abs',fontName='DV',fontSize=8.1,leading=10.5,textColor=INK)
-y=para(c,'La contaminación de arroyos por aguas residuales, basura y pérdida de vegetación ribereña puede reducir la calidad del agua y debilitar los ecosistemas. Este artículo explica cómo el tratamiento, el monitoreo y la restauración de riberas se relacionan con normas mexicanas vigentes. La tecnología ayuda a prevenir y medir impactos, pero requiere operación, vigilancia y participación comunitaria.',x+11,y-25,w-22,style_abs)-10
+style_abs=ParagraphStyle('abs',fontName='DV',fontSize=7.5,leading=9.0,textColor=INK)
+para(c,'La contaminación de arroyos por aguas residuales, basura y pérdida de vegetación ribereña puede reducir la calidad del agua y debilitar los ecosistemas. Este artículo explica cómo el tratamiento, el monitoreo y la restauración de riberas se relacionan con normas mexicanas vigentes. La tecnología ayuda a prevenir y medir impactos, pero requiere operación, vigilancia y participación comunitaria.',x+11,y-25,w-124,style_abs)
+photo_x=x+w-105; photo_y=y-62; photo_w=94; photo_h=52
+c.drawImage(str(ROOT/'build/river_restoration_photo.jpg'),photo_x,photo_y,width=photo_w,height=photo_h,mask='auto')
+c.setStrokeColor(HexColor('#7EAAA9')); c.setLineWidth(.9); c.roundRect(photo_x,photo_y,photo_w,photo_h,7,fill=0,stroke=1)
+y=y-75
 
 # Main text in compact columns
 colgap=17; colw=(w-colgap)/2; leftx=x; rightx=x+colw+colgap; top=y
