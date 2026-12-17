@@ -83,7 +83,7 @@ card(27,173,57,46,'TRES SOLUCIONES',
 # Preserve the original template's data/metrics band and three circular visual indicators.
 box_top(27,221,118,58,PALE,BORDER,2.0)
 line_text(86,228.2,'INDICADORES PARA MEDIR LA RECUPERACIÓN',7.6,DEEP,True,'center')
-items=[(49,'pH','Acidez y\ntemperatura'),(86,'OD','Turbidez y\noxígeno disuelto'),(123,'DQO','Carga orgánica\n(DQO / COT)')]
+items=[(49,'pH / T','Sonda: acidez y temperatura; cambios bruscos alteran el hábitat.'),(86,'OD / TURB.','Sonda: oxígeno disuelto y partículas en suspensión.'),(123,'DQO / COT','Laboratorio estima la materia orgánica del agua.')]
 for idx,(cx,label,desc) in enumerate(items):
     cy=(315-247)*S
     radius=12.5*S
@@ -92,6 +92,7 @@ for idx,(cx,label,desc) in enumerate(items):
     c.setStrokeColor(color); c.arc((cx-12.5)*S,cy-radius,(cx+12.5)*S,cy+radius,30,290)
     c.setFillColor(DEEP); c.setFont('Helvetica-Bold',8.2); c.drawCentredString(cx*S,cy-2.8,label)
     para_top(desc,cx-17,262,34,5.7,6.3,TEXT,'center')
+line_text(86,277.3,'Compara arriba/abajo y antes/después del tratamiento; repite en varias fechas.',5.2,MID,True,'center')
 
 # Replace the template's lower illustration with a sourced polluted-river photo and use the footer for credits.
 box_top(27,286,118,24,PALE,PALE,1.5)
