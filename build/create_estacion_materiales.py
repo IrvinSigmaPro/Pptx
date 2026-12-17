@@ -27,12 +27,22 @@ def rounded(c,x,y,w,h,fill,stroke=None,r=12):
     c.setFillColor(fill); c.setStrokeColor(stroke or fill); c.roundRect(x,y,w,h,r,fill=1,stroke=bool(stroke))
 
 # ---------------- One-page popular-science essay ----------------
+# Fresh river-and-riparian palette, scoped to the essay only.
+ESSAY_DEEP=HexColor('#145362'); ESSAY_TEAL=HexColor('#137C82')
+ESSAY_MINT=HexColor('#79D2BD'); ESSAY_PALE=HexColor('#EAF5F0')
+ESSAY_LINE=HexColor('#C9E1DA')
+
+def essay_heading(c,text,x,top,w,style):
+    c.setFillColor(ESSAY_MINT); c.roundRect(x,top-10,3.2,8,1.5,fill=1,stroke=0)
+    return para(c,text,x+7,top,w-7,style)
+
 c=canvas.Canvas(str(OUT_ESSAY),pagesize=letter)
 c.setTitle('Restaurar ríos: ciencia, tecnología y normas para recuperar el agua')
 c.setAuthor('Material escolar de divulgación científica')
-c.setFillColor(NAVY); c.rect(0,PAGE_H-111,PAGE_W,111,fill=1,stroke=0)
-c.setFillColor(AQUA); c.roundRect(38,PAGE_H-37,116,18,9,fill=1,stroke=0)
-c.setFont('DVB',8); c.setFillColor(NAVY); c.drawCentredString(96,PAGE_H-31,'DIVULGACIÓN CIENTÍFICA')
+c.setFillColor(ESSAY_DEEP); c.rect(0,PAGE_H-111,PAGE_W,111,fill=1,stroke=0)
+c.setFillColor(ESSAY_MINT); c.rect(0,PAGE_H-5,PAGE_W,5,fill=1,stroke=0)
+c.setFillColor(ESSAY_MINT); c.roundRect(38,PAGE_H-37,116,18,9,fill=1,stroke=0)
+c.setFont('DVB',8); c.setFillColor(ESSAY_DEEP); c.drawCentredString(96,PAGE_H-31,'DIVULGACIÓN CIENTÍFICA')
 c.setFont('DVB',18); c.setFillColor(white)
 c.drawString(38,PAGE_H-66,'Restaurar ríos:')
 c.drawString(38,PAGE_H-90,'tecnología y normas para recuperar el agua')
@@ -41,33 +51,33 @@ c.drawRightString(PAGE_W-38,PAGE_H-105,'Elaboración: 16 de diciembre de 2026  |
 
 x=42; w=PAGE_W-84; y=PAGE_H-128
 # Abstract band with a river photograph, keeping the original one-page essay text intact.
-rounded(c,x,y-65,w,59,PALE,HexColor('#C8E2E5'),9)
-c.setFillColor(BLUE); c.setFont('DVB',8.5); c.drawString(x+11,y-21,'ABSTRACT / RESUMEN')
+rounded(c,x,y-65,w,59,ESSAY_PALE,ESSAY_LINE,9)
+c.setFillColor(ESSAY_TEAL); c.setFont('DVB',8.5); c.drawString(x+11,y-21,'ABSTRACT / RESUMEN')
 style_abs=ParagraphStyle('abs',fontName='DV',fontSize=7.5,leading=9.0,textColor=INK)
 para(c,'La contaminación de arroyos por aguas residuales, basura y pérdida de vegetación ribereña puede reducir la calidad del agua y debilitar los ecosistemas. Este artículo explica cómo el tratamiento, el monitoreo y la restauración de riberas se relacionan con normas mexicanas vigentes. La tecnología ayuda a prevenir y medir impactos, pero requiere operación, vigilancia y participación comunitaria.',x+11,y-25,w-124,style_abs)
 photo_x=x+w-105; photo_y=y-62; photo_w=94; photo_h=52
 c.drawImage(str(ROOT/'build/river_restoration_photo.jpg'),photo_x,photo_y,width=photo_w,height=photo_h,mask='auto')
-c.setStrokeColor(HexColor('#7EAAA9')); c.setLineWidth(.9); c.roundRect(photo_x,photo_y,photo_w,photo_h,7,fill=0,stroke=1)
+c.setStrokeColor(ESSAY_TEAL); c.setLineWidth(1.1); c.roundRect(photo_x,photo_y,photo_w,photo_h,7,fill=0,stroke=1)
 y=y-75
 
 # Main text in compact columns
 colgap=17; colw=(w-colgap)/2; leftx=x; rightx=x+colw+colgap; top=y
-style_h=ParagraphStyle('h',fontName='DVB',fontSize=10.1,leading=12,textColor=BLUE,spaceAfter=4)
+style_h=ParagraphStyle('h',fontName='DVB',fontSize=10.1,leading=12,textColor=ESSAY_TEAL,spaceAfter=4)
 style_body=ParagraphStyle('body',fontName='DV',fontSize=8.25,leading=11.2,textColor=INK,spaceAfter=5)
 style_small=ParagraphStyle('small',fontName='DV',fontSize=6.7,leading=8.3,textColor=MUTED)
 style_bib=ParagraphStyle('bib',fontName='DV',fontSize=6.1,leading=7.2,textColor=INK)
 
 left=top
-left=para(c,'¿Por qué se deteriora un arroyo?',leftx,left,colw,style_h)-2
+left=essay_heading(c,'¿Por qué se deteriora un arroyo?',leftx,left,colw,style_h)-2
 left=para(c,'Cuando drenajes domésticos o de talleres llegan sin tratamiento a un cauce, pueden transportar materia orgánica, microorganismos y otras sustancias. La basura y los plásticos obstruyen el flujo; la tala de la vegetación ribereña deja el suelo expuesto a la erosión y elimina refugios para la fauna. El resultado puede ser agua de menor calidad, pérdida de hábitat y riesgos para la salud. Para confirmar un problema local se necesitan muestreos; el aspecto u olor del agua, por sí solos, no identifican todos los contaminantes.',leftx,left,colw,style_body)-3
-left=para(c,'¿Qué dicen las normas?',leftx,left,colw,style_h)-2
+left=essay_heading(c,'¿Qué dicen las normas?',leftx,left,colw,style_h)-2
 left=para(c,'La <b>Ley General de Aguas</b>, publicada en el Diario Oficial de la Federación (DOF) el 11 de diciembre de 2025, reconoce el acceso, saneamiento y uso sustentable del agua como asuntos de interés público y distribuye responsabilidades entre Federación, estados y municipios. La reforma de la Ley de Aguas Nacionales forma parte del mismo decreto. En la práctica, esto conecta el derecho al agua con servicios de saneamiento y gestión coordinada.',leftx,left,colw,style_body)-2
 left=para(c,'La <b>NOM-001-SEMARNAT-2021</b> fija límites permisibles para contaminantes en descargas de aguas residuales hacia cuerpos receptores propiedad de la nación. Tratar y analizar el agua antes de descargarla ayuda a reducir la carga contaminante y verificar el cumplimiento. Dos lecturas de divulgación complementan el tema: SEMARNAT explica la actualización de parámetros y vigilancia; el Colegio de Ingenieros Civiles de México discute el reto de convertir los límites y costos de cumplimiento en saneamiento efectivo. Como esos textos son de 2022, aquí se contrastan con el decreto de 2025 y el texto oficial de la NOM. Las normas son un piso de protección: no sustituyen la restauración del cauce ni la prevención de basura y erosión.',leftx,left,colw,style_body)-5
 
 right=top
-right=para(c,'De la regla a la recuperación',rightx,right,colw,style_h)-2
+right=essay_heading(c,'De la regla a la recuperación',rightx,right,colw,style_h)-2
 right=para(c,'La tecnología puede apoyar tres etapas: (1) <b>prevenir</b>, separando residuos y evitando conexiones de drenaje incorrectas; (2) <b>tratar</b>, mediante plantas de tratamiento, humedales construidos o filtros adecuados al tipo de descarga; y (3) <b>verificar</b>, con muestreo periódico y análisis de parámetros como demanda química de oxígeno, sólidos, nutrientes o indicadores microbiológicos, según el objetivo y la norma aplicable. Sensores de campo ayudan a observar cambios de temperatura, pH o turbidez, pero no reemplazan el análisis de laboratorio requerido para evaluar contaminantes específicos.',rightx,right,colw,style_body)-3
-right=para(c,'Esquema de intervención',rightx,right,colw,style_h)-2
+right=essay_heading(c,'Esquema de intervención',rightx,right,colw,style_h)-2
 # Compact arrow sequence
 box_y=right-42; bw=(colw-16)/3
 labels=[('DESCARGA','identificar'),('TRATAMIENTO','retener y depurar'),('MUESTREO','comprobar')]
@@ -80,15 +90,18 @@ for i,(title,sub) in enumerate(labels):
     if i<2:
         c.setStrokeColor(YELLOW); c.setLineWidth(1.8); c.line(bx+bw+1,box_y+17,bx+bw+7,box_y+17)
 right=box_y-12
-right=para(c,'La restauración también requiere',rightx,right,colw,style_h)-2
+right=essay_heading(c,'La restauración también requiere',rightx,right,colw,style_h)-2
 right=para(c,'reforestar riberas con especies nativas, controlar la erosión, reducir agroquímicos y mantener jornadas de limpieza. Para arroyos locales, conviene priorizar los puntos de descarga y acumulación de residuos, registrar observaciones y compartir resultados con el organismo operador y las autoridades competentes. Las soluciones deben adaptarse al caudal, al terreno y a los análisis; instalar un filtro sin mantenimiento no garantiza agua limpia.',rightx,right,colw,style_body)-2
-right=para(c,'Conclusión',rightx,right,colw,style_h)-2
+right=essay_heading(c,'Conclusión',rightx,right,colw,style_h)-2
 right=para(c,'La prevención funciona mejor que limpiar un río ya contaminado. Las leyes establecen obligaciones y parámetros; la ciencia identifica riesgos, y la tecnología permite tratar y vigilar. La recuperación será más duradera si gobierno, comunidad y usuarios reducen las descargas, protegen la vegetación y evalúan periódicamente la calidad del agua.',rightx,right,colw,style_body)-3
 
-# References across full width along bottom
+# Subtle column divider and references across full width along bottom
 foot_y=53
+c.setStrokeColor(ESSAY_LINE); c.setLineWidth(.7)
+cx=leftx+colw+colgap/2
+c.line(cx,top+4,cx,foot_y+68)
 c.setStrokeColor(HexColor('#D8E5E9')); c.setLineWidth(.7); c.line(x,foot_y+63,PAGE_W-x,foot_y+63)
-c.setFillColor(NAVY); c.setFont('DVB',7.4); c.drawString(x,foot_y+51,'DOS LECTURAS DE DIVULGACIÓN + FUENTES OFICIALES')
+c.setFillColor(ESSAY_DEEP); c.setFont('DVB',7.4); c.drawString(x,foot_y+51,'DOS LECTURAS DE DIVULGACIÓN + FUENTES OFICIALES')
 refs=(
 '<b>1.</b> SEMARNAT. (11 mar. 2022). “Se publica NOM-001-SEMARNAT-2021…” '
 '<link href="https://www.gob.mx/semarnat/prensa/se-publica-nom-001-semarnat-2021-que-establece-limites-de-contaminantes-en-descargas-de-aguas-residuales" color="#147D9A">Comunicado de divulgación</link>. '
