@@ -172,5 +172,7 @@ c.drawString(42,111,'La NOM fija límites permisibles; el tratamiento y monitore
 c.setFillColor(AQUA); c.setFont('DVB',7.2); c.drawRightString(PAGE_W-42,94,'PROTEGER EL AGUA ES RESTAURAR EL ECOSISTEMA')
 c.save()
 
+# Regenerate the expanded A3 poster after the essay; this is the canonical infographic version.
+import runpy
+runpy.run_path(str(Path(__file__).resolve().parent/'create_infografia_detallada.py'),run_name='__main__')
 print(OUT_ESSAY)
-print(OUT_POSTER)
