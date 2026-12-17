@@ -68,17 +68,17 @@ line_text(90,49.0,'AGUA LIMPIA · PROTECCIÓN AMBIENTAL',6.1,white,True,'center'
 
 # Keep the actual template's six-card, two-column arrangement and replace its wording.
 card(27,53,57,61,'PROBLEMA LOCAL',
-     'Las descargas domésticas y de talleres sin tratamiento, la basura y la pérdida de vegetación ribereña deterioran el agua. La lluvia arrastra residuos desde calles y barrancas. Puede haber menos agua segura, daños a fauna y flora, erosión, cambios en el cauce y riesgos sanitarios. Olor y color no identifican todos los contaminantes: se requieren muestreos en varios puntos y fechas.',8.1,7.25,8.7)
+     'Las descargas domésticas y de talleres sin tratamiento, la basura y la pérdida de vegetación ribereña deterioran el agua. La lluvia arrastra residuos desde calles y barrancas. Puede haber menos agua segura, daños a fauna y flora, erosión, cambios en el cauce y riesgos sanitarios. La cuenca conecta zonas altas con el arroyo: lo que se tira lejos puede llegar al agua. Olor y color no identifican todos los contaminantes: se requieren muestreos en varios puntos y fechas.',8.1,7.25,8.7)
 card(87,53,57,37,'CAUSAS',
-     '<b>Descargas domésticas y de talleres</b>, más escorrentía urbana; <b>bolsas y botellas</b> tiradas en calles o barrancas; <b>tala, cambio de uso de suelo, agroquímicos y sobrepastoreo</b>, que reducen vegetación y aumentan sedimentos.',8.1,7.2,8.4)
+     '<b>Descargas domésticas y de talleres</b>, más escorrentía urbana; <b>bolsas y botellas</b> tiradas en calles o barrancas; <b>tala, cambio de uso de suelo, agroquímicos y sobrepastoreo</b>, que reducen vegetación y aumentan sedimentos. La lluvia también arrastra aceites y fertilizantes.',8.1,7.2,8.4)
 card(87,93,57,37,'EFECTOS',
-     'Menos agua apta y exposición a microorganismos; olores y basura que obstruyen cauces e incrementan inundaciones; sedimentos y plásticos dañan fauna y hábitat. Menos sombra y raíces favorecen calentamiento, erosión y menor infiltración/recarga.',8.1,7.2,8.4)
+     'Menos agua apta y exposición a microorganismos; olores y basura que obstruyen cauces e incrementan inundaciones; sedimentos y plásticos dañan fauna y hábitat. Menos sombra y raíces elevan la temperatura del agua, favorecen erosión y reducen infiltración y recarga.',8.1,7.2,8.4)
 card(27,116,57,54,'TECNOLOGÍA ÚTIL',
-     '<b>1. Detectar:</b> mapear puntos aguas arriba/abajo y registrar fecha y lluvia; sensores calibrados miden pH, temperatura, turbidez y oxígeno disuelto.<br/><b>2. Prevenir y tratar:</b> reparar fugas, retirar basura y separar drenajes donde corresponda; aplicar rejillas, sedimentación y tratamiento biológico según caudal. Humedales construidos pueden complementar si hay diseño y mantenimiento.<br/><b>3. Verificar:</b> comparar muestras antes/después; laboratorio analiza DQO/COT, color o toxicidad cuando aplique. Los sensores orientan, pero no certifican cumplimiento.',8.0,7.15,8.5)
+     '<b>1. Detectar:</b> mapear puntos aguas arriba/abajo y registrar fecha y lluvia; sensores calibrados miden pH, temperatura, turbidez y oxígeno disuelto.<br/><b>2. Prevenir y tratar:</b> reparar fugas, retirar basura y separar drenajes donde corresponda; usar rejillas y sedimentación para sólidos, y tratamiento biológico según caudal. Humedales construidos pueden complementar si hay diseño y mantenimiento; desinfectar/reutilizar solo bajo reglas aplicables.<br/><b>3. Verificar:</b> comparar muestras antes/después; laboratorio analiza DQO/COT, color o toxicidad cuando aplique. Los sensores orientan, pero no certifican cumplimiento.',8.0,7.15,8.5)
 card(87,133,57,47,'NORMATIVA VIGENTE',
-     '<b>Ley General de Aguas (2025):</b> derecho al agua y saneamiento; uso equitativo y sustentable con coordinación entre gobiernos.<br/><b>Ley de Aguas Nacionales:</b> reformada en 2025; revisar texto vigente, permisos y obligaciones de descarga.<br/><b>LGEEPA:</b> prevención/control de contaminación y tratamiento previo. <b>NOM-001-SEMARNAT-2021:</b> límites para descargas a cuerpos receptores de la nación; el alcantarillado municipal tiene reglas específicas.',8.0,7.0,8.2)
+     '<b>Ley General de Aguas (2025):</b> derecho al agua y saneamiento; uso equitativo y sustentable con coordinación entre gobiernos.<br/><b>Ley de Aguas Nacionales:</b> reformada en 2025; revisar texto vigente, permisos y obligaciones de descarga.<br/><b>LGEEPA:</b> prevención/control de contaminación y tratamiento previo. <b>NOM-001-SEMARNAT-2021:</b> límites para descargas a cuerpos receptores de la nación; el alcantarillado municipal tiene reglas específicas. La autoridad y el muestreo verifican el cumplimiento.',8.0,7.0,8.2)
 card(27,173,57,46,'TRES SOLUCIONES',
-     '<b>1. Saneamiento:</b> tratar aguas residuales, reparar fugas y dar mantenimiento al sistema según el caudal.<br/><b>2. Limpieza:</b> poner contenedores, separar residuos, organizar jornadas seguras y reportar puntos de basura.<br/><b>3. Reforestación:</b> plantar nativas, proteger la franja ribereña, controlar erosión/pastoreo y revisar supervivencia.',8.0,7.0,8.3)
+     '<b>1. Saneamiento:</b> tratar aguas residuales, reparar fugas y dar mantenimiento al sistema según el caudal.<br/><b>2. Limpieza:</b> poner contenedores, separar residuos, organizar jornadas seguras y reportar puntos de basura.<br/><b>3. Reforestación:</b> plantar nativas y proteger la franja ribereña. Raíces estabilizan suelo y dan sombra; controlar erosión/pastoreo y revisar supervivencia.',8.0,7.0,8.3)
 
 # Preserve the original template's data/metrics band and three circular visual indicators.
 box_top(27,221,118,58,PALE,BORDER,2.0)
@@ -92,7 +92,8 @@ for idx,(cx,label,desc) in enumerate(items):
     c.setStrokeColor(color); c.arc((cx-12.5)*S,cy-radius,(cx+12.5)*S,cy+radius,30,290)
     c.setFillColor(DEEP); c.setFont('Helvetica-Bold',8.2); c.drawCentredString(cx*S,cy-2.8,label)
     para_top(desc,cx-17,262,34,5.7,6.3,TEXT,'center')
-line_text(86,277.3,'Repetir arriba/abajo: sensores orientan; laboratorio verifica.',5.5,MID,True,'center')
+line_text(86,274.5,'Muestrea en varios puntos/fechas; incluye lluvia.',5.2,MID,True,'center')
+line_text(86,277.3,'Sensores orientan; laboratorio verifica los límites.',5.2,MID,True,'center')
 
 # The supplied template's planting illustration is retained as the visual anchor.
 # Replace its source/brand footer with the assignment references.
