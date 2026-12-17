@@ -92,7 +92,6 @@ for idx,(cx,label,desc) in enumerate(items):
     c.setStrokeColor(color); c.arc((cx-12.5)*S,cy-radius,(cx+12.5)*S,cy+radius,30,290)
     c.setFillColor(DEEP); c.setFont('Helvetica-Bold',8.2); c.drawCentredString(cx*S,cy-2.8,label)
     para_top(desc,cx-17,262,34,5.7,6.3,TEXT,'center')
-line_text(86,277.3,'Compara arriba/abajo y antes/después del tratamiento; repite en varias fechas.',5.2,MID,True,'center')
 
 # Replace the template's lower illustration with a sourced polluted-river photo and use the footer for credits.
 box_top(27,286,118,24,PALE,PALE,1.5)
