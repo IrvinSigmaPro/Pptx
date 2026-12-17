@@ -9,11 +9,15 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.lib.utils import ImageReader
 
 ROOT=Path(__file__).resolve().parents[1]
-TEMPLATE=Path(__file__).resolve().parent/'user_green_template.png'
-PLANTING=Path(__file__).resolve().parent/'user_green_planting.png'
+ASSETS=Path(__file__).resolve().parent
+TEMPLATE=ASSETS/'user_green_template.png'
+# Downloaded image credits: Lisa Fotios/Pexels (photo 3264779) and Katie Kain/USFWS (public domain).
+POLLUTION=ASSETS/'river_pollution_banner.jpg'
+RESTORATION=ASSETS/'river_restoration_insert.jpg'
 OUT=ROOT/'Infografia_Tecnologia_Restauracion_Rios.pdf'
-if not TEMPLATE.exists():
-    raise FileNotFoundError(f'Falta la plantilla proporcionada por el usuario: {TEMPLATE}')
+for asset in (TEMPLATE,POLLUTION,RESTORATION):
+    if not asset.exists():
+        raise FileNotFoundError(f'Falta un recurso de la plantilla o foto: {asset}')
 # The original template crop is 150 x 315 pixels. Keep its exact tall proportions.
 S=3.2; W=150*S; H=315*S
 PAPER=HexColor('#F6F8EA'); DEEP=HexColor('#315E36'); GREEN=HexColor('#557F50')
@@ -26,8 +30,8 @@ c.setAuthor('Infografía escolar basada en la plantilla de desarrollo sostenible
 c.drawImage(ImageReader(str(TEMPLATE)),0,0,width=W,height=H,mask='auto')
 # Clear the source wording inside the template's content grid, preserving its frame and palette.
 c.setFillColor(SAGE); c.rect(24*S,(315-221)*S,123*S,169*S,fill=1,stroke=0)
-# Restore the template's original planting illustration in its original lower-right location.
-c.drawImage(ImageReader(str(PLANTING)),85*S,(315-222)*S,width=62*S,height=44*S,mask='auto')
+# Add a downloaded riparian-restoration photo in the template's original lower-right illustration slot.
+c.drawImage(ImageReader(str(RESTORATION)),85*S,(315-222)*S,width=62*S,height=44*S,mask='auto')
 
 def box_top(x,y,w,h,fill=PALE,stroke=BORDER,r=2.3):
     c.setFillColor(fill); c.setStrokeColor(stroke); c.setLineWidth(.85)
@@ -54,8 +58,8 @@ def card(x,y,w,h,title,body,head_size=8.1,body_size=7.4,leading=9.0):
     if height > (h-13.2):
         raise ValueError(f'Contenido excede tarjeta {title}: {height:.1f} > {h-13.2:.1f} unidades')
 
-# Replace only the template's old headline and capsule; preserve its frame, corner art and colors.
-c.setFillColor(PAPER); c.rect(39*S,H-52*S,104*S,45*S,fill=1,stroke=0)
+# Keep the supplied headline position and capsule, adding the downloaded pollution photo as a soft header background.
+c.drawImage(ImageReader(str(POLLUTION)),39*S,H-42*S,width=104*S,height=35*S,mask='auto')
 line_text(91,15.0,'RÍOS Y ARROYOS LOCALES',6.6,GREEN,True,'center')
 line_text(91,24.0,'TECNOLOGÍA PARA',13.2,DEEP,True,'center')
 line_text(91,36.8,'RESTAURAR LOS RÍOS',13.2,DEEP,True,'center')
@@ -94,8 +98,8 @@ line_text(86,277.3,'Sensores orientan; el laboratorio verifica los parámetros.'
 # Replace its source/brand footer with the assignment references.
 box_top(27,286,118,24,PALE,PALE,1.5)
 line_text(86,291.5,'FUENTES CONSULTADAS',6.4,DEEP,True,'center')
-para_top('SEMARNAT (2022), <link href="https://www.gob.mx/semarnat/prensa/se-publica-nom-001-semarnat-2021-que-establece-limites-de-contaminantes-en-descargas-de-aguas-residuales" color="#557F50">divulgación de la NOM-001</link>; Colegio de Ingenieros Civiles de México (2022), <link href="https://www.eluniversal.com.mx/opinion/colegio-de-ingenieros-civiles-de-mexico/la-calidad-de-las-aguas-tratadas-en-mexico/" color="#557F50">análisis de aguas tratadas</link>.<br/>DOF (11 dic. 2025), <link href="https://dof.gob.mx/nota_detalle.php?codigo=5775799&amp;fecha=11%2F12%2F2025" color="#557F50">Ley General de Aguas y reformas</link>; SEMARNAT, <link href="https://dof.gob.mx/normasOficiales/9041/semarnat/semarnat.html" color="#557F50">NOM-001-SEMARNAT-2021</link>.',
-        30,294,112,5.25,6.4,MUTED,'center')
+para_top('SEMARNAT (2022), <link href="https://www.gob.mx/semarnat/prensa/se-publica-nom-001-semarnat-2021-que-establece-limites-de-contaminantes-en-descargas-de-aguas-residuales" color="#557F50">divulgación NOM-001</link>; Colegio de Ingenieros Civiles de México (2022), <link href="https://www.eluniversal.com.mx/opinion/colegio-de-ingenieros-civiles-de-mexico/la-calidad-de-las-aguas-tratadas-en-mexico/" color="#557F50">análisis de aguas tratadas</link>.<br/>DOF (2025), <link href="https://dof.gob.mx/nota_detalle.php?codigo=5775799&amp;fecha=11%2F12%2F2025" color="#557F50">Ley General de Aguas</link>; SEMARNAT, <link href="https://dof.gob.mx/normasOficiales/9041/semarnat/semarnat.html" color="#557F50">NOM-001</link>.<br/>Fotos: Lisa Fotios / <link href="https://pexels.com/photo/trash-on-body-of-water-3264779" color="#557F50">Pexels</link>; Katie Kain / <link href="https://fws.gov/media/newly-planted-riparian-restoration-project" color="#557F50">USFWS (dominio público)</link>.',
+        30,294,112,5.0,6.0,MUTED,'center')
 
 c.save()
 print(OUT)
