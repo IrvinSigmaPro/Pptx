@@ -151,18 +151,21 @@ def add_content(page,profile):
         cx=panel_center(i,192.5)
         centered(page,profile['top_titles'][i],cx,192.5,9.0,'#FFFFFF',maxw=123)
         centered(page,'CAUSA',panel_center(i,215),215,8.0,'#FFFFFF',maxw=100)
+        page.draw_line((cx-11,220),(cx+11,220),color=rgb(palette['accent'][i]),width=1.1,overlay=True)
         for y,text in zip([230,241,252],profile['causes'][i]):
-            centered(page,text,panel_center(i,y),y,7.7,'#FFFFFF',bold=False,maxw=122)
+            centered(page,text,panel_center(i,y),y,7.7,'#FFFFFF',bold=False,maxw=127)
         centered(page,'EFECTO',panel_center(i,265),265,8.0,'#FFFFFF',maxw=100)
+        page.draw_line((cx-11,270),(cx+11,270),color=rgb(palette['accent'][i]),width=1.1,overlay=True)
         for y,text in zip([277,288,299,310],profile['effects'][i]):
-            centered(page,text,panel_center(i,y),y,7.7,'#FFFFFF',bold=False,maxw=122)
+            centered(page,text,panel_center(i,y),y,7.7,'#FFFFFF',bold=False,maxw=127)
 
     for i in range(3):
         cx=panel_center(i,351,lower=True)
         centered(page,f'SOLUCIÓN {i+1}',cx,351,8.0,'#FFFFFF',maxw=105)
         centered(page,profile['solution_titles'][i],panel_center(i,372,True),372,8.2,'#FFFFFF',maxw=126)
+        page.draw_line((cx-13,379),(cx+13,379),color=rgb(palette['accent'][i+3]),width=1.2,overlay=True)
         for y,text in zip([404,418,432,446,460,474,488],profile['solutions'][i]):
-            centered(page,text,panel_center(i,y,True),y,7.8,'#FFFFFF',bold=False,maxw=124)
+            centered(page,text,panel_center(i,y,True),y,7.8,'#FFFFFF',bold=False,maxw=127)
 
     # Effect label in the existing right-hand arrow.
     cx=727.2
@@ -182,15 +185,15 @@ RIVER_PROFILE={
         ['Tala y expansión urbana','quitan vegetación ribereña;','agroquímicos contaminan.'],
     ],
     'effects':[
-        ['Baja el oxígeno; mueren peces','y aumentan enfermedades','en personas que usan el agua.',''],
-        ['Obstruyen el flujo y provocan','inundaciones; microplásticos','dañan fauna y sedimentos','cubren hábitats acuáticos.'],
+        ['Baja el oxígeno; mueren peces','y patógenos elevan el riesgo','de enfermedad en quien usa','el agua.'],
+        ['Basura puede obstruir cauces','y agravar inundaciones;','microplásticos dañan fauna;','sedimentos cubren hábitats.'],
         ['Se erosiona el suelo y sube','la temperatura del agua;','se pierden refugios y baja','la recarga de acuíferos.'],
     ],
     'solution_titles':['RESTAURAR RIBERAS','TRATAMIENTO DEL AGUA','MONITOREO INTELIGENTE'],
     'solutions':[
-        ['Plantar nativas en riberas','y humedales; conectar zonas','inundables; raíces sujetan','el suelo y dan sombra.','Bombas solares riegan plantas;','sensores miden humedad.','Monitorear supervivencia.'],
-        ['Biofiltros y humedales retienen','sedimentos y contaminantes.','Paneles solares alimentan','bombas/aireadores eficientes.','Medir efluentes en laboratorio;','ajustar operación al caudal.','Reutilizar agua bajo normas.'],
-        ['Sensores IoT miden pH,','temperatura y oxígeno; alertan','cuando el agua se degrada.','SIG y drones ubican','descargas y erosión.','Confirmar con laboratorio;','comparar datos del río.'],
+        ['Plantar especies nativas;','raíces fijan suelo; dan sombra.','Panel solar alimenta bomba','de riego en época seca.','Sensor mide humedad','y orienta cuándo regar.','Revisar supervivencia.'],
+        ['Biofiltros retienen sólidos;','microbios degradan residuos.','Humedales usan plantas;','microbios depuran el agua.','Panel solar alimenta bombas','y aireadores eficientes.','Analizar y reusar según norma.'],
+        ['Sondas miden pH, turbidez;','temperatura y oxígeno disuelto.','Alertas guían muestreos;','laboratorio confirma calidad.','Drones y mapas SIG ubican','descargas y erosión ribereña.','Comparar puntos y fechas.'],
     ],
     'effect_head':'PROBLEMA CENTRAL',
     'effect_lines':['DETERIORO DE','ECOSISTEMAS'],
@@ -202,7 +205,7 @@ COOLING_PROFILE={
     'subtitle':'APLICACIONES TECNOLÓGICAS PARA REDUCIR EL DETERIORO AMBIENTAL',
     'top_titles':['MÁS DÍAS DE CALOR','MÁS EQUIPOS','EDIFICIOS CALUROSOS'],
     'causes':[
-        ['Calor prolongado mantiene','el aire acondicionado activo','por más horas al día.'],
+        ['Olas de calor prolongadas','alargan el uso del aire','acondicionado.'],
         ['Más equipos de enfriamiento','en hogares, comercios y','hospitales funcionan a la vez.'],
         ['Techos sin aislamiento,','poca sombra y filtraciones','dejan entrar más calor.'],
     ],
@@ -211,11 +214,11 @@ COOLING_PROFILE={
         ['Crece demanda y costo;','si la red quema gas o carbón,','suben gases de efecto','invernadero y contaminación.'],
         ['Los equipos trabajan más','y expulsan calor al barrio;','la fuga de refrigerante','daña el clima directamente.'],
     ],
-    'solution_titles':['EFICIENCIA ENERGÉTICA','RESTAURAR ECOSISTEMAS','PANELES SOLARES + RED'],
+    'solution_titles':['EFICIENCIA ENERGÉTICA','DISEÑO TÉRMICO URBANO','PANELES SOLARES + RED'],
     'solutions':[
-        ['Elegir aire acondicionado','inverter de tamaño adecuado.','Limpiar filtros y serpentines;','mejorar flujo de aire.','Termostatos inteligentes','ajustan horarios y zonas.','Reparar fugas a tiempo.'],
-        ['Restaurar árboles urbanos;','techos verdes dan sombra.','Aislar y reflejar techos','reduce calor interior.','Sensores térmicos activan','ventilación cuando el aire','exterior es fresco y seguro.'],
-        ['Paneles solares alimentan','aire acondicionado de día.','Gestión inteligente mueve','cargas fuera de hora pico.','Recuperar refrigerantes','evita emisiones; reciclarlos.','Reduce residuos de equipos.'],
+        ['Inverter regula potencia','del compresor según demanda.','Filtros y serpentines limpios','mejoran flujo y rendimiento.','Termostato mide temperatura;','regula el encendido por calor.','Técnico revisa fugas.'],
+        ['Árboles dan sombra urbana;','techos verdes reducen calor.','Cubiertas reflectantes y','aislamiento frenan calor.','Sensor mide temperatura;','control ventila solo si','afuera está fresco y seguro.'],
+        ['Paneles solares generan','electricidad para el equipo;','aportan energía de día.','Control escalona cargas','flexibles para bajar el pico.','Técnicos detectan fugas;','recuperan refrigerante.'],
     ],
     'effect_head':'EFECTO',
     'effect_lines':['PICOS DE DEMANDA','Y MÁS EMISIONES'],
