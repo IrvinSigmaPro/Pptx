@@ -1,0 +1,184 @@
+"""Enlarge and expand only page 1 (the fishbone diagram) in both supplied PDFs.
+The fishbone geometry/background stays from each original template; existing
+vector panels are recolored in place and the other pages are left untouched.
+"""
+from pathlib import Path
+import os
+import fitz
+
+ROOT=Path(__file__).resolve().parents[1]
+REG='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+BOLD='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+
+RIVER={
+    'title':'#1E5A3D','subtitle':'#2E5944','axis':'#31513F','branch':'#47835D',
+    'tail':'#286746','head':'#1D4E37','cards':['#286746','#205A43','#174A39'],
+}
+COOLING={
+    'title':'#1E5862','subtitle':'#315A61','axis':'#294B55','branch':'#3C8790',
+    'tail':'#26717C','head':'#194956','cards':['#24727B','#1D626F','#164E5D'],
+}
+
+
+def rgb(hexcolor):
+    h=hexcolor.lstrip('#')
+    return tuple(int(h[i:i+2],16)/255 for i in (0,2,4))
+
+
+def centered(page,text,cx,baseline,size,color,bold=True,maxw=None):
+    fontfile=BOLD if bold else REG
+    font=fitz.Font(fontfile=fontfile)
+    width=font.text_length(text,fontsize=size)
+    if maxw is not None and width>maxw:
+        raise ValueError(f'Fishbone text too wide ({width:.1f}>{maxw:.1f}): {text}')
+    page.insert_text((cx-width/2,baseline),text,fontname='DVB' if bold else 'DV',
+                     fontfile=fontfile,fontsize=size,color=rgb(color),overlay=True)
+
+
+def erase_page_text(page):
+    for block in page.get_text('dict')['blocks']:
+        if 'lines' not in block:
+            continue
+        for line in block['lines']:
+            for span in line['spans']:
+                if span['text'].strip():
+                    page.add_redact_annot(fitz.Rect(span['bbox']),fill=None,cross_out=False)
+    for link in page.get_links():
+        page.delete_link(link)
+    page.apply_redactions(images=0,graphics=0,text=0)
+
+
+def recolor_existing_diagram(page,palette):
+    """Overlay the exact existing paths in new topic colors, preserving geometry."""
+    drawings=page.get_drawings()
+    if len(drawings)<15:
+        raise ValueError('The supplied fishbone template geometry was not found.')
+    # Original order: spine, tail, six branches, six slanted cards, effect arrow.
+    axis=drawings[0]['items'][0]
+    page.draw_line(axis[1],axis[2],color=rgb(palette['axis']),width=3.0,overlay=True)
+    tail=drawings[1]['items']
+    pts=[tail[0][1]]+[item[2] for item in tail]
+    page.draw_polyline(pts,color=rgb(palette['tail']),fill=rgb(palette['tail']),width=0,
+                       closePath=True,overlay=True)
+    for idx in range(2,8):
+        item=drawings[idx]['items'][0]
+        page.draw_line(item[1],item[2],color=rgb(palette['branch']),width=1.7,overlay=True)
+    for i,idx in enumerate(range(8,14)):
+        items=drawings[idx]['items']
+        pts=[items[0][1]]+[item[2] for item in items]
+        col=rgb(palette['cards'][i%3])
+        page.draw_polyline(pts,color=col,fill=col,width=0,closePath=True,overlay=True)
+    arrow=drawings[14]['items']
+    pts=[arrow[0][1]]+[item[2] for item in arrow]
+    col=rgb(palette['head'])
+    page.draw_polyline(pts,color=col,fill=col,width=0,closePath=True,overlay=True)
+
+
+def add_content(page,profile):
+    palette=profile['palette']
+    # Larger title and subtitle, centered in the exact original header area.
+    centered(page,profile['title'],432,90,19.0,palette['title'],maxw=650)
+    centered(page,profile['subtitle'],432,127.0,11.5,palette['subtitle'],maxw=500)
+
+    centers=[244.3,402.8,561.4]
+    top_titles=profile['top_titles']
+    for i,cx in enumerate(centers):
+        centered(page,top_titles[i],cx,192.5,9.0,'#FFFFFF',maxw=125)
+        centered(page,'CAUSA',cx,215.0,8.0,'#FFFFFF',maxw=100)
+        for y,text in zip([229.0,240.0,251.0],profile['causes'][i]):
+            centered(page,text,cx,y,8.3,'#FFFFFF',bold=False,maxw=126)
+        centered(page,'EFECTO',cx,266.0,8.0,'#FFFFFF',maxw=100)
+        for y,text in zip([279.0,289.0,299.0,309.0],profile['effects'][i]):
+            centered(page,text,cx,y,8.3,'#FFFFFF',bold=False,maxw=126)
+
+    for i,cx in enumerate(centers):
+        centered(page,f'SOLUCIÓN {i+1}',cx,351.0,8.0,'#FFFFFF',maxw=105)
+        centered(page,profile['solution_titles'][i],cx,372.0,8.4,'#FFFFFF',maxw=130)
+        for y,text in zip([400,412,424,436,448,460,472,484],profile['solutions'][i]):
+            centered(page,text,cx,y,8.3,'#FFFFFF',bold=False,maxw=127)
+
+    # Effect label in the existing right-hand arrow.
+    cx=727.2
+    centered(page,profile['effect_head'],cx,304.0,6.3,'#FFFFFF',maxw=83)
+    for y,text in zip([322.0,340.0],profile['effect_lines']):
+        centered(page,text,cx,y,6.1,'#FFFFFF',maxw=85)
+
+
+RIVER_PROFILE={
+    'palette':RIVER,
+    'title':'DETERIORO AMBIENTAL EN RÍOS Y ARROYOS LOCALES',
+    'subtitle':'RESTAURACIÓN DE ECOSISTEMAS Y TECNOLOGÍA AMBIENTAL',
+    'top_titles':['AGUAS RESIDUALES','BASURA Y PLÁSTICOS','MENOS VEGETACIÓN'],
+    'causes':[
+        ['Descargas sin tratamiento','y conexiones ilegales llegan','directo a ríos y humedales.'],
+        ['Residuos y sedimentos','son arrastrados por lluvia','desde calles y cultivos.'],
+        ['Tala, agroquímicos y','urbanización eliminan','sombra, raíces y refugios.'],
+    ],
+    'effects':[
+        ['Nutrientes y patógenos','reducen oxígeno y afectan','fauna y salud humana.',''],
+        ['Obstrucción e inundaciones;','microplásticos afectan fauna;','sedimentos cubren hábitats','y baja la calidad del agua.'],
+        ['Erosión y agua más cálida;','menos refugio y conexión;','también baja la recarga','natural de acuíferos.'],
+    ],
+    'solution_titles':['RESTAURAR RIBERAS','TRATAMIENTO DEL AGUA','MONITOREO INTELIGENTE'],
+    'solutions':[
+        ['Replantar especies nativas','riberas, humedales y zonas.','Reconectar hábitats y zonas','inundables; estabilizar orillas.','Monitorear supervivencia y','retirar invasoras con cuidado.','Sumar vecinos y autoridades.',''],
+        ['Plantas, filtros y humedales','construidos retienen sólidos,','nutrientes y materia orgánica.','Reusar agua con seguridad;','mantener sistemas y medir','efluentes en laboratorio.','Soluciones verdes ayudan.',''],
+        ['Sensores de pH, temperatura,','turbidez y oxígeno detectan','guían alertas y muestreos.','SIG y drones detectan focos,','erosión y zonas prioritarias.','Validar con laboratorio y','evaluar la recuperación.',''],
+    ],
+    'effect_head':'PROBLEMA CENTRAL',
+    'effect_lines':['DETERIORO DE','ECOSISTEMAS'],
+}
+
+COOLING_PROFILE={
+    'palette':COOLING,
+    'title':'AUMENTO DE LA DEMANDA ENERGÉTICA',
+    'subtitle':'REFRIGERACIÓN EFICIENTE Y REDUCCIÓN DE IMPACTOS',
+    'top_titles':['MÁS DÍAS DE CALOR','MÁS EQUIPOS','EDIFICIOS CALUROSOS'],
+    'causes':[
+        ['Olas de calor prolongadas','extienden la temporada de','aire acondicionado y frío.'],
+        ['Urbanización y acceso','a más equipos; frío para','alimentos, comercios y salud.'],
+        ['Poca sombra, techos','sin aislar y filtraciones','dejan entrar más calor.'],
+    ],
+    'effects':[
+        ['Más horas de uso;','picos eléctricos por la tarde;','la red requiere potencia','adicional para enfriar.'],
+        ['Consumo simultáneo','eleva demanda y gasto;','las emisiones dependen','de cómo se genere energía.'],
+        ['Equipos trabajan más;','aumentan consumo y calor','expulsado al entorno;','puede haber fugas de gas.'],
+    ],
+    'solution_titles':['EFICIENCIA ENERGÉTICA','DISEÑO + NATURALEZA','RED Y REFRIGERANTES'],
+    'solutions':[
+        ['Elegir equipos eficientes','y bien dimensionados.','Limpiar filtros y serpentines;','revisar consumo y fugas.','Usar termostatos y controles','para ajustar horarios.','Reparar y mantener a tiempo.',''],
+        ['Sombrear y aislar techos;','usar cubiertas reflectantes.','Restaurar arbolado y áreas','verdes reduce islas de calor.','Ventilar si el exterior está','fresco y saludable.','Diseño pasivo baja la carga.',''],
+        ['Programar cargas flexibles','fuera de la hora pico.','Integrar energía solar y','gestión de demanda.','Evitar fugas; recuperar gases','con técnicos capacitados.','Gestionar su fin de vida.',''],
+    ],
+    'effect_head':'EFECTO',
+    'effect_lines':['PICOS DE DEMANDA','Y MÁS EMISIONES'],
+}
+
+
+def update_one(path,profile):
+    doc=fitz.open(path)
+    if len(doc)<1 or doc[0].rect.width!=864:
+        raise ValueError(f'Unexpected fishbone template dimensions: {path}')
+    page=doc[0]
+    erase_page_text(page)
+    recolor_existing_diagram(page,profile['palette'])
+    add_content(page,profile)
+    meta=doc.metadata
+    if 'Demanda_Energetica_Refrigeracion' in path.name:
+        meta['title']='Aumento de la demanda energética para la refrigeración'
+    else:
+        meta['title']='Restauración de ecosistemas y tecnología ambiental'
+    doc.set_metadata(meta)
+    tmp=path.with_suffix('.tmp.pdf')
+    doc.save(tmp,garbage=4,deflate=True)
+    doc.close()
+    os.replace(tmp,path)
+
+
+def main():
+    update_one(ROOT/'Restauracion_Rios_Compilado.pdf',RIVER_PROFILE)
+    update_one(ROOT/'Demanda_Energetica_Refrigeracion_Compilado.pdf',COOLING_PROFILE)
+    print('Updated the fishbone page in both supplied PDFs.')
+
+if __name__=='__main__':
+    main()
