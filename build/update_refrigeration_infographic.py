@@ -10,8 +10,11 @@ from PIL import Image, ImageOps
 
 ROOT=Path(__file__).resolve().parents[1]
 PDF=ROOT/'Demanda_Energetica_Refrigeracion_Compilado.pdf'
-HERO=ROOT/'build/cooling_hero.png'
-ROOFTOP=ROOT/'build/cooling_urban_solution.png'
+# Downloaded source photos: Pexels / alpha innotec (free stock photo), and ABC News / Ursula Malone.
+# https://www.pexels.com/photo/minimalist-outdoor-air-conditioner-unit-against-blue-sky-39318564/
+# https://www.abc.net.au/news/2021-08-24/nsw-green-roofs-make-solar-panels-more-efficient/100400552
+HERO=ROOT/'build/cooling_ac_pexels.jpg'
+ROOFTOP=ROOT/'build/green_roof_abc.jpg'
 
 # Palette for refrigeration / energy: cool blues, ice cyan, and a restrained teal.
 BLUE_DARK=(22/255,74/255,101/255)
@@ -77,8 +80,9 @@ def crop_assets(hero_path,rooftop_path):
     hero=Image.open(hero_path).convert('RGB')
     w,h=hero.size
     target_h=int(w/3.0)
-    # Keep the upper room/window/AC detail in the panoramic banner, away from the subject at bottom.
-    hero=hero.crop((0,0,w,min(h,target_h)))
+    # Center the crop on the HVAC unit so it remains recognizable in the wide banner.
+    top=max(0,(h-target_h)//2)
+    hero=hero.crop((0,top,w,min(h,top+target_h)))
     hero=hero.resize((1200,400),Image.Resampling.LANCZOS)
     hero_file=ROOT/'build/.cooling_hero_crop.jpg'
     hero.save(hero_file,quality=92,optimize=True)
@@ -146,8 +150,10 @@ def replace_photos_and_background(page):
 def insert_recolored_text(page,lines):
     for line in lines:
         # Keep source text, but replace obsolete river-photo credits with credits for these illustrations.
-        if line['text'].startswith('Foto de río contaminado:'):
-            text='Imágenes ilustrativas de refrigeración y azotea sostenible, generadas para este material.'
+        if (line['text'].startswith('Foto de río contaminado:')
+                or line['text'].startswith('Imágenes ilustrativas')
+                or line['text'].startswith('Fotos:')):
+            text='Fotos: Nevtug Yalcin/Pexels (39318564); ABC News, Ursula Malone.'
             font=fitz.Font('helv'); size=5.0
             width=font.text_length(text,fontsize=size)
             center=(line['bbox'].x0+line['bbox'].x1)/2
@@ -169,6 +175,9 @@ def main():
     clear_text_only(page,lines)
     recolor_shapes(page)
     replace_photos_and_background(page)
+    # Soft ice-blue translucent plate keeps the template headline legible over the real photo.
+    page.draw_rect(fitz.Rect(190,37,395,128),color=None,
+                   fill=(238/255,247/255,250/255),fill_opacity=0.72,overlay=True)
     insert_recolored_text(page,lines)
     tmp=PDF.with_suffix('.tmp.pdf')
     doc.save(tmp,garbage=4,deflate=True)
