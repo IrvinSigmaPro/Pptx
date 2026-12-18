@@ -5,18 +5,24 @@ vector panels are recolored in place and the other pages are left untouched.
 from pathlib import Path
 import os
 import fitz
+from PIL import Image, ImageOps, ImageEnhance
 
 ROOT=Path(__file__).resolve().parents[1]
 REG='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 BOLD='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
 RIVER={
-    'title':'#1E5A3D','subtitle':'#2E5944','axis':'#31513F','branch':'#47835D',
-    'tail':'#286746','head':'#1D4E37','cards':['#286746','#205A43','#174A39'],
+    'title':'#185B4B','subtitle':'#426B59','axis':'#178AA1','branch':'#80B9A0',
+    'tail':'#D28A38','head':'#124E61',
+    # Distinct high-contrast hues for the three causes and three solutions.
+    'cards':['#24788A','#A85C26','#36724E','#3A805D','#346C9B','#605C96'],
+    'accent':['#8DE0E0','#FFD17A','#A5DB98','#A4E0B8','#9CC9F0','#C9B3EE'],
 }
 COOLING={
-    'title':'#1E5862','subtitle':'#315A61','axis':'#294B55','branch':'#3C8790',
-    'tail':'#26717C','head':'#194956','cards':['#24727B','#1D626F','#164E5D'],
+    'title':'#19566A','subtitle':'#356A7C','axis':'#E3A747','branch':'#48A7B2',
+    'tail':'#E9963A','head':'#17465E',
+    'cards':['#B45A2A','#2D718F','#9E4C4B','#287A6B','#5C7A4A','#465F93'],
+    'accent':['#FFD18C','#9AD8EF','#F0A6A0','#9CE0CC','#C5E19B','#B9C9F2'],
 }
 
 
@@ -66,12 +72,61 @@ def recolor_existing_diagram(page,palette):
     for i,idx in enumerate(range(8,14)):
         items=drawings[idx]['items']
         pts=[items[0][1]]+[item[2] for item in items]
-        col=rgb(palette['cards'][i%3])
+        col=rgb(palette['cards'][i])
         page.draw_polyline(pts,color=col,fill=col,width=0,closePath=True,overlay=True)
     arrow=drawings[14]['items']
     pts=[arrow[0][1]]+[item[2] for item in arrow]
     col=rgb(palette['head'])
     page.draw_polyline(pts,color=col,fill=col,width=0,closePath=True,overlay=True)
+
+
+def make_theme_background(kind):
+    """Create a soft full-page photo wash from the credited web photos."""
+    river=ROOT/'build/river_background_pexels.jpg'
+    ac=ROOT/'build/cooling_ac_pexels.jpg'
+    roof=ROOT/'build/green_roof_abc.jpg'
+    size=(1728,1120)
+    if kind=='river':
+        source=ImageOps.fit(Image.open(river).convert('RGB'),size,
+                            method=Image.Resampling.LANCZOS,centering=(0.5,0.52))
+        tint='#F2F9F6'
+        alpha=0.67
+    else:
+        a=ImageOps.fit(Image.open(ac).convert('RGB'),size,
+                       method=Image.Resampling.LANCZOS,centering=(0.55,0.5))
+        b=ImageOps.fit(Image.open(roof).convert('RGB'),size,
+                       method=Image.Resampling.LANCZOS,centering=(0.5,0.5))
+        source=Image.blend(a,b,0.42)
+        tint='#F0F8FA'
+        alpha=0.72
+    bg=Image.blend(source,Image.new('RGB',size,tint),alpha)
+    bg=ImageEnhance.Contrast(bg).enhance(0.78)
+    out=ROOT/f'build/.fishbone_{kind}_background.jpg'
+    bg.save(out,quality=91,optimize=True)
+    return out
+
+
+def replace_fishbone_background(page,kind):
+    bg=make_theme_background(kind)
+    xrefs=[]
+    for info in page.get_images(full=True):
+        xref=info[0]
+        if any(r.width>page.rect.width*0.80 and r.height>page.rect.height*0.90
+               for r in page.get_image_rects(xref)):
+            xrefs.append(xref)
+    if not xrefs:
+        raise ValueError('Could not find the original full-page fishbone background.')
+    for xref in sorted(set(xrefs)):
+        page.replace_image(xref,filename=str(bg))
+    return bg
+
+
+def add_color_accents(page,palette):
+    # Fine bright strokes sit in the empty top margin of each six fishbone cards.
+    xs=[(171.4,317.2),(329.9,475.7),(488.5,634.3)]
+    for row_y,colors in [(182.5,palette['accent'][:3]),(338.5,palette['accent'][3:])]:
+        for (x0,x1),color in zip(xs,colors):
+            page.draw_line((x0+13,row_y),(x1-13,row_y),color=rgb(color),width=3.0,overlay=True)
 
 
 def add_content(page,profile):
@@ -172,11 +227,14 @@ def update_one(path,profile):
     if len(doc)<1 or doc[0].rect.width!=864:
         raise ValueError(f'Unexpected fishbone template dimensions: {path}')
     page=doc[0]
+    kind='cooling' if 'Demanda_Energetica_Refrigeracion' in path.name else 'river'
+    bg=replace_fishbone_background(page,kind)
     erase_page_text(page)
     recolor_existing_diagram(page,profile['palette'])
+    add_color_accents(page,profile['palette'])
     add_content(page,profile)
     meta=doc.metadata
-    if 'Demanda_Energetica_Refrigeracion' in path.name:
+    if kind=='cooling':
         meta['title']='Aumento de la demanda energética para la refrigeración'
     else:
         meta['title']='Restauración de ecosistemas y tecnología ambiental'
@@ -185,6 +243,8 @@ def update_one(path,profile):
     doc.save(tmp,garbage=4,deflate=True)
     doc.close()
     os.replace(tmp,path)
+    try: bg.unlink()
+    except OSError: pass
 
 
 def main():
