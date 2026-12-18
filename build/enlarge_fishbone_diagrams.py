@@ -80,22 +80,34 @@ def add_content(page,profile):
     centered(page,profile['title'],432,90,19.0,palette['title'],maxw=650)
     centered(page,profile['subtitle'],432,127.0,11.5,palette['subtitle'],maxw=500)
 
-    centers=[244.3,402.8,561.4]
-    top_titles=profile['top_titles']
-    for i,cx in enumerate(centers):
-        centered(page,top_titles[i],cx,192.5,9.0,'#FFFFFF',maxw=125)
-        centered(page,'CAUSA',cx,215.0,8.0,'#FFFFFF',maxw=100)
-        for y,text in zip([229.0,240.0,251.0],profile['causes'][i]):
-            centered(page,text,cx,y,8.3,'#FFFFFF',bold=False,maxw=126)
-        centered(page,'EFECTO',cx,266.0,8.0,'#FFFFFF',maxw=100)
-        for y,text in zip([279.0,289.0,299.0,309.0],profile['effects'][i]):
-            centered(page,text,cx,y,8.3,'#FFFFFF',bold=False,maxw=126)
+    # Text centers follow the trapezoid's slanted sides at each baseline, so the
+    # copy stays centered inside the original panels rather than drifting out.
+    top_shapes=[(171.3925,302.6075,189.6168,317.1869),
+                (329.9439,461.1589,348.1682,475.7383),
+                (488.4953,619.7103,506.7196,634.2897)]
+    lower_shapes=top_shapes
+    def panel_center(i,y,lower=False):
+        xlt,xrt,xlb,xrb=lower_shapes[i] if lower else top_shapes[i]
+        ytop,ybot=(328.7477,514.6355) if lower else (173.8411,314.1682)
+        t=max(0,min(1,(y-ytop)/(ybot-ytop)))
+        return ((xlt+(xlb-xlt)*t)+(xrt+(xrb-xrt)*t))/2
 
-    for i,cx in enumerate(centers):
-        centered(page,f'SOLUCIÓN {i+1}',cx,351.0,8.0,'#FFFFFF',maxw=105)
-        centered(page,profile['solution_titles'][i],cx,372.0,8.4,'#FFFFFF',maxw=130)
-        for y,text in zip([400,412,424,436,448,460,472,484],profile['solutions'][i]):
-            centered(page,text,cx,y,8.3,'#FFFFFF',bold=False,maxw=127)
+    for i in range(3):
+        cx=panel_center(i,192.5)
+        centered(page,profile['top_titles'][i],cx,192.5,9.0,'#FFFFFF',maxw=123)
+        centered(page,'CAUSA',panel_center(i,215),215,8.0,'#FFFFFF',maxw=100)
+        for y,text in zip([230,241,252],profile['causes'][i]):
+            centered(page,text,panel_center(i,y),y,7.7,'#FFFFFF',bold=False,maxw=122)
+        centered(page,'EFECTO',panel_center(i,265),265,8.0,'#FFFFFF',maxw=100)
+        for y,text in zip([277,288,299,310],profile['effects'][i]):
+            centered(page,text,panel_center(i,y),y,7.7,'#FFFFFF',bold=False,maxw=122)
+
+    for i in range(3):
+        cx=panel_center(i,351,lower=True)
+        centered(page,f'SOLUCIÓN {i+1}',cx,351,8.0,'#FFFFFF',maxw=105)
+        centered(page,profile['solution_titles'][i],panel_center(i,372,True),372,8.4,'#FFFFFF',maxw=126)
+        for y,text in zip([404,418,432,446,460,474,488],profile['solutions'][i]):
+            centered(page,text,panel_center(i,y,True),y,7.8,'#FFFFFF',bold=False,maxw=124)
 
     # Effect label in the existing right-hand arrow.
     cx=727.2
