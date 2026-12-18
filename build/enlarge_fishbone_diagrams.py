@@ -160,7 +160,7 @@ def add_content(page,profile):
     for i in range(3):
         cx=panel_center(i,351,lower=True)
         centered(page,f'SOLUCIÓN {i+1}',cx,351,8.0,'#FFFFFF',maxw=105)
-        centered(page,profile['solution_titles'][i],panel_center(i,372,True),372,8.4,'#FFFFFF',maxw=126)
+        centered(page,profile['solution_titles'][i],panel_center(i,372,True),372,8.2,'#FFFFFF',maxw=126)
         for y,text in zip([404,418,432,446,460,474,488],profile['solutions'][i]):
             centered(page,text,panel_center(i,y,True),y,7.8,'#FFFFFF',bold=False,maxw=124)
 
@@ -177,20 +177,20 @@ RIVER_PROFILE={
     'subtitle':'RESTAURACIÓN DE ECOSISTEMAS Y TECNOLOGÍA AMBIENTAL',
     'top_titles':['AGUAS RESIDUALES','BASURA Y PLÁSTICOS','MENOS VEGETACIÓN'],
     'causes':[
-        ['Descargas sin tratamiento','y conexiones ilegales llegan','directo a ríos y humedales.'],
-        ['Residuos y sedimentos','son arrastrados por lluvia','desde calles y cultivos.'],
-        ['Tala, agroquímicos y','urbanización eliminan','sombra, raíces y refugios.'],
+        ['Drenajes sin tratar vierten','patógenos y químicos al río;','también llegan aceites.'],
+        ['Basura y plásticos bajan','por lluvia desde calles y','barrancas hasta los cauces.'],
+        ['Tala y expansión urbana','quitan vegetación ribereña;','agroquímicos contaminan.'],
     ],
     'effects':[
-        ['Nutrientes y patógenos','reducen oxígeno y afectan','fauna y salud humana.',''],
-        ['Obstrucción e inundaciones;','microplásticos afectan fauna;','sedimentos cubren hábitats','y baja la calidad del agua.'],
-        ['Erosión y agua más cálida;','menos refugio y conexión;','también baja la recarga','natural de acuíferos.'],
+        ['Baja el oxígeno; mueren peces','y aumentan enfermedades','en personas que usan el agua.',''],
+        ['Obstruyen el flujo y provocan','inundaciones; microplásticos','dañan fauna y sedimentos','cubren hábitats acuáticos.'],
+        ['Se erosiona el suelo y sube','la temperatura del agua;','se pierden refugios y baja','la recarga de acuíferos.'],
     ],
     'solution_titles':['RESTAURAR RIBERAS','TRATAMIENTO DEL AGUA','MONITOREO INTELIGENTE'],
     'solutions':[
-        ['Replantar especies nativas','riberas, humedales y zonas.','Reconectar hábitats y zonas','inundables; estabilizar orillas.','Monitorear supervivencia y','retirar invasoras con cuidado.','Sumar vecinos y autoridades.',''],
-        ['Plantas, filtros y humedales','construidos retienen sólidos,','nutrientes y materia orgánica.','Reusar agua con seguridad;','mantener sistemas y medir','efluentes en laboratorio.','Soluciones verdes ayudan.',''],
-        ['Sensores de pH, temperatura,','turbidez y oxígeno detectan','guían alertas y muestreos.','SIG y drones detectan focos,','erosión y zonas prioritarias.','Validar con laboratorio y','evaluar la recuperación.',''],
+        ['Plantar nativas en riberas','y humedales; conectar zonas','inundables; raíces sujetan','el suelo y dan sombra.','Bombas solares riegan plantas;','sensores miden humedad.','Monitorear supervivencia.'],
+        ['Biofiltros y humedales retienen','sedimentos y contaminantes.','Paneles solares alimentan','bombas/aireadores eficientes.','Medir efluentes en laboratorio;','ajustar operación al caudal.','Reutilizar agua bajo normas.'],
+        ['Sensores IoT miden pH,','temperatura y oxígeno; alertan','cuando el agua se degrada.','SIG y drones ubican','descargas y erosión.','Confirmar con laboratorio;','comparar datos del río.'],
     ],
     'effect_head':'PROBLEMA CENTRAL',
     'effect_lines':['DETERIORO DE','ECOSISTEMAS'],
@@ -199,23 +199,23 @@ RIVER_PROFILE={
 COOLING_PROFILE={
     'palette':COOLING,
     'title':'AUMENTO DE LA DEMANDA ENERGÉTICA',
-    'subtitle':'REFRIGERACIÓN EFICIENTE Y REDUCCIÓN DE IMPACTOS',
+    'subtitle':'APLICACIONES TECNOLÓGICAS PARA REDUCIR EL DETERIORO AMBIENTAL',
     'top_titles':['MÁS DÍAS DE CALOR','MÁS EQUIPOS','EDIFICIOS CALUROSOS'],
     'causes':[
-        ['Olas de calor prolongadas','extienden la temporada de','aire acondicionado y frío.'],
-        ['Urbanización y acceso','a más equipos; frío para','alimentos, comercios y salud.'],
-        ['Poca sombra, techos','sin aislar y filtraciones','dejan entrar más calor.'],
+        ['Olas de calor más largas','mantienen el A/C encendido','por más horas al día.'],
+        ['Más A/C en hogares,','comercios y hospitales','funciona simultáneamente.'],
+        ['Techos sin aislamiento,','poca sombra y filtraciones','dejan entrar más calor.'],
     ],
     'effects':[
-        ['Más horas de uso;','picos eléctricos por la tarde;','la red requiere potencia','adicional para enfriar.'],
-        ['Consumo simultáneo','eleva demanda y gasto;','las emisiones dependen','de cómo se genere energía.'],
-        ['Equipos trabajan más;','aumentan consumo y calor','expulsado al entorno;','puede haber fugas de gas.'],
+        ['Suben consumo y pico','eléctrico por la tarde;','la red puede saturarse','y subir la tarifa.'],
+        ['Crece demanda y costo;','si la red quema gas o carbón,','suben gases de efecto','invernadero y contaminación.'],
+        ['A/C trabaja más y expulsa','calor al barrio; la fuga','de refrigerante daña el','clima directamente.'],
     ],
-    'solution_titles':['EFICIENCIA ENERGÉTICA','DISEÑO + NATURALEZA','RED Y REFRIGERANTES'],
+    'solution_titles':['EFICIENCIA ENERGÉTICA','RESTAURAR ECOSISTEMAS','PANELES SOLARES + RED'],
     'solutions':[
-        ['Elegir equipos eficientes','y bien dimensionados.','Limpiar filtros y serpentines;','revisar consumo y fugas.','Usar termostatos y controles','para ajustar horarios.','Reparar y mantener a tiempo.',''],
-        ['Sombrear y aislar techos;','usar cubiertas reflectantes.','Restaurar arbolado y áreas','verdes reduce islas de calor.','Ventilar si el exterior está','fresco y saludable.','Diseño pasivo baja la carga.',''],
-        ['Programar cargas flexibles','fuera de la hora pico.','Integrar energía solar y','gestión de demanda.','Evitar fugas; recuperar gases','con técnicos capacitados.','Gestionar su fin de vida.',''],
+        ['Elegir A/C inverter','del tamaño adecuado.','Limpiar filtros y serpentines;','mejorar flujo de aire.','Termostatos inteligentes','ajustan horarios y zonas.','Reparar fugas a tiempo.'],
+        ['Restaurar árboles urbanos;','techos verdes dan sombra.','Aislar y reflejar techos','reduce calor interior.','Sensores térmicos activan','ventilación cuando el aire','exterior es fresco y seguro.'],
+        ['Paneles solares generan','energía limpia para A/C.','Gestión inteligente desplaza','cargas fuera de hora pico.','Recuperar refrigerantes','evita emisiones; reciclar','equipos reduce residuos.'],
     ],
     'effect_head':'EFECTO',
     'effect_lines':['PICOS DE DEMANDA','Y MÁS EMISIONES'],
